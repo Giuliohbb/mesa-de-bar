@@ -1,0 +1,32 @@
+# Instruções para agentes trabalhando neste repo
+
+## O que é
+Simulação multiagente de uma conversa de bar entre personas de pensadores (já falecidos) e o usuário. O objetivo é que a conversa soe como essas pessoas realmente pensariam e conversariam, e não como resumos da obra delas.
+
+## Regras do projeto
+- Conversas e prompts em português do Brasil. README em inglês (build in public).
+- Personas só de pessoas que já morreram. Nunca criar persona em primeira pessoa de alguém vivo.
+- Nunca inventar citações literais nas fichas. Parafrasear.
+- `corpus/` e `indexes/` nunca vão pro git (direitos autorais).
+- Toda mudança de comportamento dos agentes passa por `mesa/prompts.py`, `mesa/orchestrator.py`, `mesa/checks.py` ou pelas fichas em `personas/`.
+
+## Como validar uma mudança
+1. `pytest` precisa passar (offline, LLM falso).
+2. Rodar `mesa-eval --barato` antes e depois da mudança.
+3. Comparar com `python -m evals.compare runs/ANTES runs/DEPOIS`.
+4. Só manter a mudança se as notas do juiz não caírem e as métricas de regra não piorarem. Registrar o resultado em `docs/LOG.md` (data, mudança, números antes e depois, conclusão).
+
+## Loop de iteração sem supervisão
+Quando rodar sozinho (por exemplo, à noite):
+- Trabalhe numa branch `iter/AAAA-MM-DD`, nunca no main.
+- Cada iteração: leia o `resumo` e as `piores` falas do último relatório, escolha UM problema, faça uma mudança pequena, rode o eval, compare, registre em `docs/LOG.md`.
+- Use `--barato` nas iterações e o modelo completo só para confirmar a melhor versão no fim.
+- Pare depois de no máximo 6 iterações ou se o gasto passar do limite combinado com o usuário.
+- No fim, abra um PR com o resumo das iterações e o relatório final. Não faça merge.
+
+## Problemas conhecidos (vindos dos testes manuais)
+- Personas encaixam a ideia mais famosa em qualquer assunto.
+- Todos respondem ao usuário e não conversam entre si.
+- Repetição de frases e muletas ("não vivi pra ver", começar com o nome de alguém, propor "testes").
+- Uso de detalhes do perfil do usuário sem contexto.
+- Referências eruditas que deixam o leigo boiando.

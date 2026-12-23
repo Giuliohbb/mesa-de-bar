@@ -1,0 +1,114 @@
+"""Testes offline: um LLM falso responde de forma previsível, sem rede nem chave."""
+
+import random
+
+import pytest
+
+from evals.metrics import rule_metrics
+from mesa import checks
+from mesa.config import DEFAULT
+from mesa.orchestrator import Table
+from mesa.personas import list_tables, load_table
+from mesa.state import TableState
+
+
+class FakeLLM:
+    def __init__(self):
+        self.calls = []
+        self.n = 0
+
+    async def complete(self, prompt, stage, system=None):
+        return ""
+
+    async def complete_json(self, prompt, stage, system=None):
+        self.calls.append(prompt)
+        self.n += 1
+        if "garçom de um bar" in prompt:
+            return {"resumo": "falaram de ambição", "esgotado": True, "provocacao": "E quem paga a conta hoje?", "fio": "quem paga a conta"}
+        if "voz interior" in prompt:
+            urge = 9 if prompt.startswith("Você é Charlie Munger") else 4
+            return {"vontade": urge, "pensamento": "algo novo", "agenda": "falar de incentivos", "alvo": "mesa"}
+        return {
+            "leitura": "ele disse x",
+            "reacao": "discordo",
+            "jogada": "contraexemplo",
+            "fala": f"Rafa, fala número {self.n} sobre um assunto completamente diferente {self.n * 7}",
+            "ponto": f"ponto {self.n}",
+            "angulo": "inversão",
+        }
+
+
+def test_tables_load():
+    assert set(list_tables()) >= {"classica", "moderna"}
+    for t in list_tables():
+        ps = load_table(t)
+        assert len(ps) >= 6
+        for p in ps:
+            assert p.angulos and p.ideias and p.como_fala
+            assert p.mention_re.search(p.nome)
+
+
+def test_strip_vocative():
+    pat = checks.vocative_pattern(["Rafa", "Charlie Munger"])
+    assert checks.strip_vocative("Rafa, isso é bobagem.", pat) == "Isso é bobagem."
+    assert checks.strip_vocative("Olha Munger, você erra.", pat) == "Você erra."
+    assert checks.strip_vocative("O Rafa disse algo bom.", pat) == "O Rafa disse algo bom."
+
+
+def test_profile_leak():
+    prof = "Rafa, 30 anos, quer comprar um veleiro, mora em Recife."
+    assert checks.leaks_profile("Esse veleiro vem de onde?", prof, "eu gosto de carros", "ambição")
+    assert not checks.leaks_profile("Esse veleiro vem de onde?", prof, "quero comprar um veleiro", "ambição")
+
+
+def test_tics_and_similarity():
+    assert checks.TICS.search("Eu não vivi pra ver esses aplicativos")
+    assert checks.jaccard("a fortuna empresta e cobra sem avisar ninguém", "a fortuna empresta e cobra sem avisar ninguém") == 1.0
+
+
+async def test_full_turn_runs_and_cleans_output():
+    personas = load_table("moderna")
+    state = TableState(table="moderna", topic="inveja")
+    llm = FakeLLM()
+    table = Table(personas, state, llm, DEFAULT, rng=random.Random(1))
+    table.user_says("Acho que inveja move o mundo.")
+    events = []
+    for _ in range(4):
+        events += await table.turn()
+    spoken = [e.message for e in events if e.kind == "spoke"]
+    assert spoken, "alguém deveria ter falado"
+    assert all(not m.text.startswith("Rafa") for m in spoken), "vocativo deveria ser removido"
+    assert state.summary == "falaram de ambição"
+    assert any(m.speaker == "garcom" for m in state.log)
+    first_speaker = spoken[0].speaker
+    assert first_speaker == "munger"  # maior vontade no LLM falso
+
+
+async def test_metrics_shape():
+    personas = load_table("classica")
+    state = TableState(table="classica", topic="vaidade")
+    table = Table(personas, state, FakeLLM(), DEFAULT, rng=random.Random(2))
+    for _ in range(3):
+        await table.turn()
+    m = rule_metrics(state, personas)
+    assert m["falas"] >= 3
+    assert 0 <= m["equilibrio_turnos"] <= 1
+
+
+async def test_eval_scenario_and_report(tmp_path):
+    from evals.run_eval import load_scenarios, report, run_scenario
+    from mesa.llm import Usage
+
+    class JudgeFake(FakeLLM):
+        async def complete_json(self, prompt, stage, system=None):
+            if "Você avalia a qualidade" in prompt:
+                return {"fio": 3, "roda_de_amigos": 2, "especificidade": 3, "naturalidade": 3, "simplicidade": 4,
+                        "variedade": 3, "fidelidade": {"munger": 4}, "piores": [{"fala": "x", "problema": "y"}],
+                        "melhor": {"fala": "z", "porque": "w"}, "resumo": "ok"}
+            return await super().complete_json(prompt, stage, system)
+
+    sc = load_scenarios("mesa_sozinha")[0] | {"turnos": 3}
+    r = await run_scenario(sc, JudgeFake(), DEFAULT, use_judge=True, seed=3)
+    assert r["juiz"]["fio"] == 3
+    md = report([r], Usage(), tmp_path)
+    assert "mesa_sozinha" in md and "Juiz" in md

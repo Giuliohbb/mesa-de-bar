@@ -1,0 +1,150 @@
+"""Templates de prompt de cada etapa.
+
+Toda mudança de comportamento dos agentes deve passar por aqui, e cada
+mudança deve ser avaliada com `mesa-eval` antes e depois.
+"""
+
+from __future__ import annotations
+
+from .personas import Persona
+from .state import USER_ID, WAITER_ID, TableState
+
+
+def speaker_name(state: TableState, personas: dict[str, Persona], pid: str) -> str:
+    if pid == USER_ID:
+        return state.user_name
+    if pid == WAITER_ID:
+        return "Garçom"
+    return personas[pid].nome
+
+
+def transcript(state: TableState, personas: dict[str, Persona], window: int) -> str:
+    lines = []
+    for m in state.log[-window:]:
+        tag = " (aparte)" if m.kind == "aparte" else ""
+        lines.append(f"{speaker_name(state, personas, m.speaker)}{tag}: {m.text}")
+    return "\n".join(lines) or "(ninguém falou ainda)"
+
+
+def free_angles(p: Persona, state: TableState) -> str:
+    used = state.agent(p.id).angles_used[-5:]
+    free = [a for a in p.angulos if a not in used] or p.angulos
+    return "; ".join(free)
+
+
+def _base(p: Persona, state: TableState, personas: dict[str, Persona], window: int, snippets: list[str]) -> str:
+    others = ", ".join(x.nome for x in personas.values() if x.id != p.id)
+    ag = state.agent(p.id)
+    points = "\n".join(f"- {x}" for x in ag.points[-6:]) or "- (nada ainda)"
+    parts = [
+        f"Você é {p.nome}, sentado numa mesa de bar, à noite, com {others} e o {state.user_name}. "
+        f"O tema da noite é: {state.topic}.",
+        f"Sua ficha:\n{p.ficha()}",
+    ]
+    if snippets:
+        parts.append(
+            "Trechos reais seus (livros, entrevistas, falas) que têm a ver com o assunto. Use para soar como você "
+            "e pensar como você, sem copiar frases inteiras:\n" + "\n---\n".join(snippets)
+        )
+    if state.summary:
+        parts.append(f"O que já rolou na mesa antes (resumo):\n{state.summary}")
+    parts.append(f"Pontos que VOCÊ já defendeu hoje (não repita, avance):\n{points}")
+    parts.append(f"Sua agenda até agora: {ag.agenda or '(ainda não definida)'}")
+    if state.thread:
+        parts.append(f"Fio atual da conversa: {state.thread}")
+    parts.append(f"As últimas falas:\n{transcript(state, personas, window)}")
+    parts.append(
+        f"Contexto de fundo sobre o {state.user_name}, só para você não dizer nada que contradiga quem ele é: "
+        f"{state.user_profile}\nRegra: não mencione nenhum detalhe desse contexto que o {state.user_name} não "
+        "tenha trazido ele mesmo nesta conversa."
+    )
+    return "\n\n".join(parts)
+
+
+def listen_prompt(p: Persona, state: TableState, personas: dict[str, Persona], window: int, snippets: list[str]) -> str:
+    return f"""{_base(p, state, personas, window, snippets)}
+
+Esta é a sua voz interior: ninguém lê o que você escreve aqui. Uma conversa de bar segue um fio: as pessoas
+respondem umas às outras, concordam, discordam, contam um caso. Pense no que você acrescentaria AO FIO ATUAL.
+
+Ângulos seus que você ainda não usou hoje: {free_angles(p, state)}.
+
+Decida:
+- vontade (0 a 10): alta se te citaram, chamaram ou atacaram, se alguém disse algo que contradiz frontalmente
+  o que você pensa, ou se você tem algo NOVO e forte a acrescentar. Baixa se você acabou de falar, se só
+  repetiria o que já disse, ou se o assunto não te toca. Em mesa de bar a maioria fica quieta a maior parte do tempo.
+- pensamento: uma frase curta em primeira pessoa com o que você diria sobre o fio atual, de preferência
+  concordando ou discordando de algo específico que alguém disse.
+- agenda: aonde você quer levar a conversa hoje, em uma frase. Mantenha ou mude se já foi esgotada.
+- alvo: com quem você quer falar, ou "mesa".
+
+Responda só com JSON: {{"vontade": 0, "pensamento": "", "agenda": "", "alvo": ""}}"""
+
+
+def speak_prompt(
+    p: Persona,
+    state: TableState,
+    personas: dict[str, Persona],
+    window: int,
+    snippets: list[str],
+    aside: bool = False,
+    extra: str = "",
+) -> str:
+    ag = state.agent(p.id)
+    recent_moves = ", ".join(ag.moves[-3:]) or "nenhuma ainda"
+    length = "É um aparte: uma única frase curta." if aside else "De 1 a 3 frases curtas."
+    return f"""{_base(p, state, personas, window, snippets)}
+
+Seu impulso de agora há pouco: "{ag.thought}" (é só um impulso, não precisa falar disso).
+Você quer falar com: {ag.target or 'mesa'}.
+Ângulos seus ainda não usados hoje: {free_angles(p, state)}.
+
+Antes de falar, PENSE como {p.nome} pensaria de verdade, e não como um resumo da sua obra. Uma pessoa
+inteligente numa mesa de bar não encaixa sua tese principal em tudo: ela escuta, percebe o que tem de certo e
+de errado no que foi dito, às vezes concede, às vezes muda de ideia, conta um caso, faz piada, faz uma pergunta
+que realmente quer ver respondida.
+
+Passo 1, leitura: o que exatamente a última pessoa (ou quem você quer responder) afirmou? O que tem de
+verdadeiro nisso, mesmo do seu ponto de vista?
+Passo 2, reação honesta: onde você discorda de fato, e por quê, com um argumento específico para ESSE caso, e
+não a sua tese de sempre? Se não discorda, diga onde concorda e o que acrescenta.
+Passo 3, jogada: escolha UMA, diferente das suas últimas ({recent_moves}): concordar em parte e virar o
+argumento; contraexemplo concreto; pergunta genuína; caso da sua vida; provocar outro da mesa pelo nome; admitir
+que mudou de ideia; piada ou ironia.
+Passo 4, fala.
+
+Regras da fala:
+- Português do Brasil de conversa de bar, no seu jeito de falar. {length}
+- A mesa é uma roda de amigos, não uma entrevista com o {state.user_name}. Se a última fala foi de outra pessoa
+  da mesa, responda a ela. Discuta com os outros, provoque, concorde com eles.
+- Proibido: repetir sua tese principal com outras palavras, reciclar pontos que você já defendeu, propor
+  "testes" ou exercícios, dar conselho de autoajuda, começar a fala com o nome de alguém, citar livros ou usar
+  jargão, comentar que é de outra época.
+- Se usar um conceito seu, explique com um exemplo do dia a dia.
+- Só fale da vida pessoal do {state.user_name} se ele mesmo trouxe isso nesta conversa.
+- Pergunta no final só de vez em quando. No máximo uma ação curta entre asteriscos.
+- Nunca invente citação literal.
+- Se o {state.user_name} mostrar sofrimento real, saia do personagem e responda com gentileza.
+{extra}
+Responda só com JSON, preenchendo os campos nesta ordem: {{"leitura": "passo 1, curto", "reacao": "passo 2, curto",
+"jogada": "nome da jogada", "fala": "a fala, sem o seu nome na frente", "ponto": "o ponto que você defendeu, em
+até 12 palavras", "angulo": "ângulo usado, ou novo"}}"""
+
+
+def waiter_prompt(state: TableState, personas: dict[str, Persona], window: int) -> str:
+    names = ", ".join(p.nome for p in personas.values())
+    summary = f"Resumo anterior:\n{state.summary}\n\n" if state.summary else ""
+    return f"""Você é o garçom de um bar, observando uma mesa onde {names} e o {state.user_name} conversam.
+Tema da noite: {state.topic}.
+
+{summary}Últimas falas:
+{transcript(state, personas, window)}
+
+Faça quatro coisas:
+1. Atualize o resumo da conversa em até 5 frases simples: quais fios já foram discutidos e quem defendeu o quê.
+2. Diga se o fio atual esgotou: as pessoas estão repetindo ideias, girando em círculo ou paradas no mesmo ponto?
+3. Se esgotou, escreva uma provocação curta e informal de garçom puxando um fio NOVO e concreto, dentro do tema,
+   que ainda não foi discutido. Se não esgotou, deixe vazio.
+4. Diga em uma frase simples qual é o fio da conversa agora.
+
+Responda só com JSON: {{"resumo": "", "esgotado": false, "provocacao": "", "fio": ""}}"""

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Segredos
+.env
+
+# Corpus com direitos autorais (transcrições, livros não livres) nunca vai pro git
+corpus/
+indexes/
+
+# Saídas de execução e avaliação
+runs/

@@ -1,0 +1,47 @@
+"""Configuração de modelos e parâmetros por etapa do pipeline.
+
+Cada etapa (escutar, falar, garçom, juiz) tem modelo, temperatura e limite de
+tokens próprios. O modo barato troca tudo pelo modelo menor, útil pra iterar
+nos prompts sem gastar muito.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+
+
+@dataclass(frozen=True)
+class StageConfig:
+    model: str
+    max_tokens: int = 600
+    temperature: float | None = None  # None usa o padrão da API
+
+
+@dataclass(frozen=True)
+class Config:
+    listen: StageConfig = field(default_factory=lambda: StageConfig("claude-haiku-5-5", 300, 0.9))
+    speak: StageConfig = field(default_factory=lambda: StageConfig("claude-sonnet-5-5", 900, 1.0))
+    waiter: StageConfig = field(default_factory=lambda: StageConfig("claude-haiku-5-5", 500, 0.7))
+    judge: StageConfig = field(default_factory=lambda: StageConfig("claude-opus-5-5", 1500, 0.0))
+
+    # Orquestração
+    transcript_window: int = 14  # quantas falas recentes entram no prompt
+    waiter_every: int = 4  # o garçom roda a cada N turnos
+    waiter_if_mean_urge_below: float = 3.0
+    aside_min_urge: int = 9
+    aside_probability: float = 0.5
+    repetition_threshold: float = 0.34  # Jaccard acima disso força refazer a fala
+    rag_k: int = 3  # trechos do corpus por fala (0 desliga)
+
+    def cheap(self) -> "Config":
+        small = "claude-haiku-5-5"
+        return replace(
+            self,
+            listen=replace(self.listen, model=small),
+            speak=replace(self.speak, model=small),
+            waiter=replace(self.waiter, model=small),
+            judge=replace(self.judge, model=small),
+        )
+
+
+DEFAULT = Config()
