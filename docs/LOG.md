@@ -24,3 +24,6 @@ uma tirada, então soa escrito; Munger não falou nenhuma vez; contagem de token
 Mudança: limite de tamanho e variação, nem toda fala precisa ser tirada, gesto raro no prompt e removido no código
 quando uma das 3 falas anteriores já tinha gesto, bônus pra quem está calado há 6 falas, tokens com cache,
 métricas novas (palavras_max, acoes_taxa, personas_caladas). A avaliar.
+
+Resultado (runs/20261223-011904 contra a linha de base): palavras por fala 59.4 -> 30.7, equilíbrio de turnos
+0.871 -> 0.97, similaridade média 0.064 -> 0.036, demais métricas de regra continuam zeradas. Mantida.

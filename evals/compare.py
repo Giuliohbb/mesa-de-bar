@@ -24,7 +24,11 @@ def main() -> None:
     for sc in sorted(set(ra) & set(rb)):
         print(f"\n## {sc}")
         ma, mb = ra[sc]["metricas"], rb[sc]["metricas"]
-        for k in ma:
+        for k in dict.fromkeys([*ma, *mb]):
+            if k not in ma or k not in mb:
+                only = mb.get(k, ma.get(k))
+                print(f"{k:24} {'(novo)' if k in mb else '(removido)':>8}    {only}")
+                continue
             if not isinstance(ma[k], (int, float)):
                 continue
             d = mb[k] - ma[k]
