@@ -49,6 +49,18 @@ class TableState:
     thread: str = ""
     turns: int = 0
 
+    @classmethod
+    def from_env(cls, table: str, topic: str) -> "TableState":
+        """Nome e perfil do usuário vêm do .env (MESA_USER_NAME, MESA_USER_PROFILE), que não vai pro git."""
+        import os
+
+        return cls(
+            table=table,
+            topic=topic,
+            user_name=os.environ.get("MESA_USER_NAME", "").strip() or "Rafa",
+            user_profile=os.environ.get("MESA_USER_PROFILE", "").strip(),
+        )
+
     def agent(self, pid: str) -> AgentState:
         return self.agents.setdefault(pid, AgentState())
 

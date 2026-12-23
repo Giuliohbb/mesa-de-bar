@@ -53,11 +53,12 @@ def _base(p: Persona, state: TableState, personas: dict[str, Persona], window: i
     if state.thread:
         parts.append(f"Fio atual da conversa: {state.thread}")
     parts.append(f"As últimas falas:\n{transcript(state, personas, window)}")
-    parts.append(
-        f"Contexto de fundo sobre o {state.user_name}, só para você não dizer nada que contradiga quem ele é: "
-        f"{state.user_profile}\nRegra: não mencione nenhum detalhe desse contexto que o {state.user_name} não "
-        "tenha trazido ele mesmo nesta conversa."
-    )
+    if state.user_profile.strip():
+        parts.append(
+            f"Contexto de fundo sobre o {state.user_name}, só para você não dizer nada que contradiga quem ele é: "
+            f"{state.user_profile}\nRegra: não mencione nenhum detalhe desse contexto que o {state.user_name} não "
+            "tenha trazido ele mesmo nesta conversa."
+        )
     return "\n\n".join(parts)
 
 

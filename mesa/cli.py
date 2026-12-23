@@ -75,7 +75,7 @@ async def main_async(args: argparse.Namespace) -> None:
     load_dotenv()
     cfg = DEFAULT.cheap() if args.barato else DEFAULT
     personas = load_table(args.mesa)
-    state = TableState.load(Path(args.carregar)) if args.carregar else TableState(table=args.mesa, topic=args.tema)
+    state = TableState.load(Path(args.carregar)) if args.carregar else TableState.from_env(args.mesa, args.tema)
     if args.perfil:
         state.user_profile = args.perfil
     llm = make_llm(args.provedor)
@@ -132,7 +132,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Mesa de bar dos pensadores no terminal")
     ap.add_argument("--mesa", default="classica", choices=list_tables())
     ap.add_argument("--tema", default="ego, vaidade e valor social")
-    ap.add_argument("--perfil", default=None, help="contexto de fundo sobre você")
+    ap.add_argument("--perfil", default=None, help="contexto de fundo sobre você (ou MESA_USER_PROFILE no .env)")
     ap.add_argument("--provedor", default="auto", choices=PROVIDERS, help="auto, claude-code (assinatura), anthropic (chave) ou openai-compat")
     ap.add_argument("--barato", action="store_true", help="usa o modelo menor em todas as etapas")
     ap.add_argument("--debug", action="store_true", help="mostra o raciocínio de cada fala")

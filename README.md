@@ -61,6 +61,8 @@ pytest                             # offline tests with a fake model
 - **claude-code.** Runs each call through `claude -p` with Claude Code signed in to your Claude subscription, so it uses your plan limits instead of API credits. Good for personal experiments.
 - **openai-compat.** Any OpenAI compatible endpoint, including providers with free tiers and a local Ollama. Set `MESA_BASE_URL`, `MESA_API_KEY` and `MESA_MODEL`.
 
+Your name and a short background about you go in `.env` (`MESA_USER_NAME`, `MESA_USER_PROFILE`), which is never committed. The eval scenarios use a fictional user.
+
 Inside the chat, type to speak, press enter for one more line, or use `/rolar 4`, `/dar munger`, `/pensamentos`, `/debug`, `/salvar`, `/uso`.
 
 ## Layout

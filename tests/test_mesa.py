@@ -141,3 +141,14 @@ def test_actions_and_silence():
         state.log.append(Message(pid, "fala"))
     assert table._turns_silent("munger") == 7
     assert table._turns_silent("feynman") == 0
+
+
+def test_state_from_env(monkeypatch):
+    monkeypatch.setenv("MESA_USER_NAME", "Bia")
+    monkeypatch.delenv("MESA_USER_PROFILE", raising=False)
+    s = TableState.from_env("classica", "x")
+    assert s.user_name == "Bia" and s.user_profile == ""
+    from mesa import prompts
+    personas = load_table("classica")
+    txt = prompts.listen_prompt(personas[0], s, {p.id: p for p in personas}, 10, [])
+    assert "Contexto de fundo" not in txt and "Bia" in txt

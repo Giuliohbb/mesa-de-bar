@@ -48,7 +48,7 @@ def load_scenarios(name: str | None) -> list[dict]:
 
 async def run_scenario(sc: dict, llm, cfg, use_judge: bool, seed: int) -> dict:
     personas = load_table(sc["mesa"])
-    state = TableState(table=sc["mesa"], topic=sc["tema"])
+    state = TableState(table=sc["mesa"], topic=sc["tema"], user_name=sc.get("nome_usuario", "Rafa"))
     if sc.get("perfil"):
         state.user_profile = sc["perfil"]
     table = Table(personas, state, llm, cfg, Retriever(), rng=random.Random(seed))
