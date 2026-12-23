@@ -1,5 +1,9 @@
 # Mesa de bar
 
+**English** · [Português](README.pt-BR.md)
+
+*Mesa de bar* is Portuguese for a bar table, the plastic kind you find on a Brazilian sidewalk, where friends argue about life over cold beer.
+
 A multi-agent simulation of a bar table conversation. You sit down with AI personas of great thinkers (Nietzsche, Seneca, Adam Smith, or a modern table with Charlie Munger, Feynman, Steve Jobs and others) and talk about whatever you want. They argue with you and with each other.
 
 The conversation runs in Brazilian Portuguese. The project is built in public.
@@ -38,7 +42,7 @@ Each persona can have a corpus of its own words in `corpus/<persona_id>/` (books
 - **Rule metrics.** Repetition rate, vocatives, tics, jargon, profile leaks, share of lines aimed at the user, turn balance between agents.
 - **LLM judge.** A fixed rubric scoring whether the conversation follows a thread, feels like friends talking, reacts specifically instead of reciting, sounds spoken, stays simple, varies, and whether each persona sounds like the real person. It also quotes the worst and best lines.
 
-`python -m evals.compare runs/A runs/B` diffs two runs, so every prompt change can be checked against the last one.
+`python -m evals.compare runs/A runs/B` diffs two runs, so every prompt change can be checked against the last one. The iteration history lives in [docs/LOG.md](docs/LOG.md).
 
 ## Running it
 
