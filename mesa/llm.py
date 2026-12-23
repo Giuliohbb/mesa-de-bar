@@ -131,13 +131,23 @@ class ClaudeCodeLLM:
         self.timeout = timeout
         # Sem isso, uma ANTHROPIC_API_KEY no ambiente teria prioridade sobre a assinatura.
         self._env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+        # Pasta vazia: sem CLAUDE.md, hooks ou .mcp.json de projeto nenhum.
+        import tempfile
+
+        self._cwd = os.path.join(tempfile.gettempdir(), "mesa-claude")
+        os.makedirs(self._cwd, exist_ok=True)
 
     async def complete(self, prompt: str, stage: StageConfig, system: str | None = None) -> str:
-        full = f"{system}\n\n{prompt}" if system else prompt
-        full = (
-            "Responda apenas com o texto pedido abaixo. Não use ferramentas, não leia nem crie arquivos.\n\n" + full
+        sys_prompt = system or (
+            "Você gera texto para uma simulação de conversa. Responda exatamente no formato pedido, sem comentários."
         )
-        args = ["claude", "-p", "--output-format", "json", "--model", _alias(stage.model)]
+        # Troca o prompt de sistema do Claude Code e tira ferramentas e MCP: cada chamada fica muito menor.
+        args = [
+            "claude", "-p", "--output-format", "json", "--model", _alias(stage.model),
+            "--system-prompt", sys_prompt, "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
+            "--no-session-persistence", "--max-turns", "1",
+        ]
+        full = prompt
         async with self._sem:
             proc = await asyncio.create_subprocess_exec(
                 *args,
@@ -145,7 +155,7 @@ class ClaudeCodeLLM:
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 env=self._env,
-                cwd=os.path.expanduser("~"),
+                cwd=self._cwd,
             )
             try:
                 out, err = await asyncio.wait_for(proc.communicate(full.encode()), self.timeout)

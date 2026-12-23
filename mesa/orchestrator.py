@@ -103,6 +103,10 @@ class Table:
             if last and last.speaker == p.id:
                 s -= 5
             s -= recent.count(p.id) * 1.5
+            if last and last.speaker not in (USER_ID, WAITER_ID, p.id):
+                rival = self.personas[last.speaker]
+                if any(n.lower() in p.adversarios.lower() for n in [rival.nome, rival.nome.split()[-1]]):
+                    s += 1.5  # rival acabou de falar
             silent = self._turns_silent(p.id)
             if silent >= self.cfg.silence_bonus_after:
                 s += 2.5  # quem está calado há muito tempo tende a entrar
@@ -159,6 +163,8 @@ class Table:
         previous = [m.text for m in self.state.log if m.speaker not in (USER_ID, WAITER_ID)][-8:]
         if checks.max_similarity(text, previous) > self.cfg.repetition_threshold:
             return "repetia algo já dito na mesa"
+        if checks.same_opening(text, previous[-4:]):
+            return "começava igual a uma fala recente"
         if checks.TICS.search(text):
             return "usava uma muleta proibida"
         if checks.leaks_profile(text, self.state.user_profile, self.state.user_text(), self.state.topic):
@@ -171,8 +177,9 @@ class Table:
         if v.get("resumo"):
             self.state.summary = str(v["resumo"])
         msg = None
-        if v.get("esgotado") and v.get("provocacao"):
-            msg = Message(WAITER_ID, str(v["provocacao"]), "provocacao")
+        line = str(v.get("provocacao") or "").strip()
+        if v.get("esgotado") and line and len(line.split()) <= 30:
+            msg = Message(WAITER_ID, line, "provocacao")
             self.state.log.append(msg)
         if v.get("fio"):
             self.state.thread = str(v["fio"])

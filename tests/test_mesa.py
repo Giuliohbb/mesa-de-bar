@@ -152,3 +152,15 @@ def test_state_from_env(monkeypatch):
     personas = load_table("classica")
     txt = prompts.listen_prompt(personas[0], s, {p.id: p for p in personas}, 10, [])
     assert "Contexto de fundo" not in txt and "Bia" in txt
+
+
+def test_situation_and_opening():
+    from mesa import prompts
+    from mesa.state import Message
+    s = TableState(table="classica", topic="x")
+    s.log.append(Message("voce", "Ambição é ruim?"))
+    assert "responda a pergunta" in prompts.table_situation(s)
+    s.log.append(Message("girard", "Ruim nada, depende do modelo."))
+    assert "Já responderam" in prompts.table_situation(s)
+    assert checks.same_opening("Ruim nada. Olha só", ["Ruim nada, depende"])
+    assert not checks.same_opening("Pois é, mas", ["Ruim nada, depende"])

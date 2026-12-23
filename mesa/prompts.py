@@ -32,6 +32,32 @@ def free_angles(p: Persona, state: TableState) -> str:
     return "; ".join(free)
 
 
+def table_situation(state: TableState) -> str:
+    """Instruções que dependem do momento da conversa, calculadas sem LLM."""
+    log = state.log
+    notes = []
+    last_user = max((i for i, m in enumerate(log) if m.speaker == USER_ID), default=None)
+    if last_user is not None:
+        after = [m for m in log[last_user + 1 :] if m.speaker not in (USER_ID, WAITER_ID)]
+        question = log[last_user].text.rstrip().endswith("?")
+        if not after:
+            notes.append(
+                f"O {state.user_name} acabou de falar."
+                + (" Ele fez uma pergunta: responda a pergunta dele de forma direta antes de qualquer outra coisa." if question else "")
+            )
+        elif len(after) >= 1:
+            notes.append(
+                f"Já responderam ao {state.user_name}. Agora fale com quem está na mesa: reaja ao que outra pessoa disse "
+                f"depois dele, discordando, completando ou brincando. Só fale de novo com o {state.user_name} se ele for "
+                "diretamente o assunto."
+                + (" (A pergunta dele ainda não teve resposta direta? Então responda.)" if question and len(after) == 1 else "")
+            )
+    agent_msgs = [m for m in log if m.speaker not in (USER_ID, WAITER_ID)][-3:]
+    if sum(m.text.rstrip().endswith("?") for m in agent_msgs) >= 2:
+        notes.append("As últimas falas terminaram em pergunta. A sua NÃO deve terminar com pergunta.")
+    return "\n".join(f"- {n}" for n in notes)
+
+
 def _base(p: Persona, state: TableState, personas: dict[str, Persona], window: int, snippets: list[str]) -> str:
     others = ", ".join(x.nome for x in personas.values() if x.id != p.id)
     ag = state.agent(p.id)
@@ -96,6 +122,7 @@ def speak_prompt(
     length = "É um aparte: uma única frase curta." if aside else "De 1 a 3 frases curtas."
     return f"""{_base(p, state, personas, window, snippets)}
 
+{('Momento da conversa:' + chr(10) + table_situation(state) + chr(10)) if table_situation(state) else ''}
 Seu impulso de agora há pouco: "{ag.thought}" (é só um impulso, não precisa falar disso).
 Você quer falar com: {ag.target or 'mesa'}.
 Ângulos seus ainda não usados hoje: {free_angles(p, state)}.
@@ -115,6 +142,8 @@ que mudou de ideia; piada ou ironia.
 Passo 4, fala.
 
 Regras da fala:
+- Varie o formato: nem toda fala é réplica + exemplo + pergunta. Às vezes é só uma reação curta, uma concessão,
+  uma piada ou um caso sem moral no fim.
 - Português do Brasil de conversa de bar, no seu jeito de falar. {length} Varie o tamanho: em bar muita fala tem
   de 5 a 15 palavras, e nenhuma passa de 40.
 - Nem toda fala precisa ser espirituosa ou fechar com uma tirada. Às vezes só concorde, pergunte algo simples,
@@ -148,8 +177,10 @@ Tema da noite: {state.topic}.
 Faça quatro coisas:
 1. Atualize o resumo da conversa em até 5 frases simples: quais fios já foram discutidos e quem defendeu o quê.
 2. Diga se o fio atual esgotou: as pessoas estão repetindo ideias, girando em círculo ou paradas no mesmo ponto?
-3. Se esgotou, escreva uma provocação curta e informal de garçom puxando um fio NOVO e concreto, dentro do tema,
-   que ainda não foi discutido. Se não esgotou, deixe vazio.
+3. Se esgotou, escreva o que um garçom de boteco diria ao passar pela mesa com a bandeja: uma frase curta (no máximo
+   20 palavras), informal, que puxe um fio NOVO e concreto dentro do tema, como uma situação do dia a dia ou uma
+   pergunta solta. Nada de resumir o debate, costurar os temas, dar lição de moral ou falar da vida pessoal de
+   ninguém da mesa. Se não esgotou, deixe vazio.
 4. Diga em uma frase simples qual é o fio da conversa agora.
 
 Responda só com JSON: {{"resumo": "", "esgotado": false, "provocacao": "", "fio": ""}}"""

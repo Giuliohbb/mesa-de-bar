@@ -27,3 +27,18 @@ métricas novas (palavras_max, acoes_taxa, personas_caladas). A avaliar.
 
 Resultado (runs/20261223-011904 contra a linha de base): palavras por fala 59.4 -> 30.7, equilíbrio de turnos
 0.871 -> 0.97, similaridade média 0.064 -> 0.036, demais métricas de regra continuam zeradas. Mantida.
+
+## 2026-12-23 · primeira rodada com juiz (cenário de ambição, versão anterior à anonimização)
+Regra: 12 falas, repetição 0, vocativos 0, muletas 0, jargão 0, vazamento 0, gestos 0, falas citando o usuário 0.167,
+equilíbrio 0.976, 34.2 palavras por fala (máx. 41), ninguém calado.
+Juiz: fio 4, roda de amigos 3, especificidade 4, naturalidade 3, simplicidade 4, variedade 4.
+Fidelidade: Nietzsche 4, Rand 4, Smith 4, Schopenhauer 4, Sêneca 3, Girard 4.
+Diagnóstico do juiz: depois que o usuário fala, a roda vira banca (todos respondem a ele com o mesmo molde de réplica,
+exemplo e pergunta) e a pergunta dele quase não é respondida; o garçom fala como moderador e dá lição de moral.
+Custo: 88 chamadas e cerca de 2 milhões de tokens de entrada, quase tudo prompt de sistema e ferramentas do Claude Code.
+
+Mudança: instruções de momento calculadas sem LLM (quem fala logo depois do usuário responde a ele e responde a
+pergunta direto; os seguintes falam com a mesa), formato de fala variado, no máximo uma pergunta seguida, bônus quando
+um rival acabou de falar, fala que começa igual a outra recente é refeita, garçom limitado a um comentário curto de
+boteco, métrica perguntas_taxa. Chamadas ao Claude Code com prompt de sistema próprio, sem ferramentas e sem MCP.
+A avaliar.

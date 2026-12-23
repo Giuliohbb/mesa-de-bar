@@ -48,6 +48,7 @@ def rule_metrics(state: TableState, personas: list[Persona], repetition_threshol
         "equilibrio_turnos": round(entropy, 3),
         "palavras_por_fala": round(sum(len(m.text.split()) for m in agent_msgs) / n, 1),
         "palavras_max": max((len(m.text.split()) for m in agent_msgs), default=0),
+        "perguntas_taxa": round(sum(m.text.rstrip().endswith("?") for m in agent_msgs) / n, 3),
         "acoes_taxa": round(sum(bool(checks.ACTION.search(m.text)) for m in agent_msgs) / n, 3),
         "personas_caladas": [p.id for p in personas if p.id not in count],
         "provocacoes_garcom": sum(1 for m in state.log if m.speaker == WAITER_ID),

@@ -51,6 +51,17 @@ def jaccard(a: str, b: str) -> float:
     return inter / (len(wa) + len(wb) - inter or 1)
 
 
+def _opening(text: str, n: int = 2) -> str:
+    t = unicodedata.normalize("NFD", ACTION.sub("", text).lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return " ".join(re.findall(r"[a-z]+", t)[:n])
+
+
+def same_opening(text: str, previous: list[str]) -> bool:
+    o = _opening(text)
+    return bool(o) and len(o.split()) == 2 and any(_opening(p) == o for p in previous)
+
+
 def max_similarity(text: str, previous: list[str]) -> float:
     return max((jaccard(text, p) for p in previous), default=0.0)
 
