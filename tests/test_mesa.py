@@ -129,3 +129,15 @@ def test_llm_helpers(monkeypatch):
     monkeypatch.setattr(L.shutil, "which", lambda _: None)
     with pytest.raises(RuntimeError):
         L.make_llm("auto")
+
+
+def test_actions_and_silence():
+    assert checks.strip_actions("*ri* Isso é bobagem. *ergue o copo*") == "Isso é bobagem."
+    personas = load_table("moderna")
+    state = TableState(table="moderna", topic="x")
+    table = Table(personas, state, FakeLLM(), DEFAULT, rng=random.Random(0))
+    from mesa.state import Message
+    for pid in ["jobs", "feynman", "jobs", "hitchens", "silvio", "jobs", "feynman"]:
+        state.log.append(Message(pid, "fala"))
+    assert table._turns_silent("munger") == 7
+    assert table._turns_silent("feynman") == 0

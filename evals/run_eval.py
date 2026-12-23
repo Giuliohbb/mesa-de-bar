@@ -76,7 +76,8 @@ def report(results: list[dict], usage, out: Path) -> str:
     for r in results:
         m, j = r["metricas"], r.get("juiz", {})
         lines += [f"## {r['cenario']}", "", "| métrica | valor |", "|---|---|"]
-        lines += [f"| {k} | {v} |" for k, v in m.items() if k != "distribuicao_turnos"]
+        lines += [f"| {k} | {v} |" for k, v in m.items() if k not in ("distribuicao_turnos", "personas_caladas")]
+        lines += [f"| personas caladas | {', '.join(m['personas_caladas']) or 'nenhuma'} |"]
         lines += [f"| turnos por persona | {m['distribuicao_turnos']} |", ""]
         if j and "erro" not in j:
             notas = {k: j.get(k) for k in ("fio", "roda_de_amigos", "especificidade", "naturalidade", "simplicidade", "variedade")}

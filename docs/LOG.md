@@ -11,3 +11,16 @@ Histórico do protótipo, de testes manuais:
 - v1.2: fio da conversa, sem vocativo, linguagem simples. Seguiram o fio, mas todos citavam uma meta do perfil do usuário.
 - v1.3: perfil só como contexto de fundo. Resolveu o vazamento, mas as falas continuaram genéricas e todas dirigidas ao usuário.
 - v1.4: raciocínio antes da fala, jogadas variadas, roda de amigos, modelo mais forte. A avaliar.
+
+## 2026-12-23 · primeira rodada real (mesa_sozinha, sem juiz, via claude -p)
+Linha de base: 10 falas, repetição 0, vocativos 0, muletas 0, jargão 0, vazamento 0, falas citando o usuário 0,
+equilíbrio de turnos 0.871, 59.4 palavras por fala, 1 provocação do garçom.
+
+Leitura manual: salto grande em relação ao protótipo. Eles conversam entre si, seguem o fio (inveja entre amigos),
+contam casos da vida real (Xerox, Windows 95, Schwinger, Los Alamos), concedem pontos e devolvem perguntas.
+Problemas: 8 de 10 falas com gesto entre asteriscos (tique novo); falas longas e polidas demais, toda fala fecha com
+uma tirada, então soa escrito; Munger não falou nenhuma vez; contagem de tokens de entrada ignorava o cache.
+
+Mudança: limite de tamanho e variação, nem toda fala precisa ser tirada, gesto raro no prompt e removido no código
+quando uma das 3 falas anteriores já tinha gesto, bônus pra quem está calado há 6 falas, tokens com cache,
+métricas novas (palavras_max, acoes_taxa, personas_caladas). A avaliar.

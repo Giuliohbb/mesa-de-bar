@@ -94,7 +94,9 @@ class AnthropicLLM:
             kwargs["temperature"] = stage.temperature
         async with self._sem:
             resp = await self.client.messages.create(**kwargs)
-        self.usage.add(stage.model, resp.usage.input_tokens, resp.usage.output_tokens)
+        u = resp.usage
+        inp = u.input_tokens + (getattr(u, "cache_read_input_tokens", 0) or 0) + (getattr(u, "cache_creation_input_tokens", 0) or 0)
+        self.usage.add(stage.model, inp, u.output_tokens)
         return "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
 
     async def complete_json(self, prompt: str, stage: StageConfig, system: str | None = None) -> dict[str, Any]:
@@ -159,7 +161,8 @@ class ClaudeCodeLLM:
         if data.get("is_error"):
             raise RuntimeError(f"claude -p: {str(data.get('result'))[:300]}")
         u = data.get("usage") or {}
-        self.usage.add(model, int(u.get("input_tokens", 0) or 0), int(u.get("output_tokens", 0) or 0))
+        inp = sum(int(u.get(k, 0) or 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+        self.usage.add(model, inp, int(u.get("output_tokens", 0) or 0))
         return str(data.get("result", ""))
 
     async def complete_json(self, prompt: str, stage: StageConfig, system: str | None = None) -> dict[str, Any]:

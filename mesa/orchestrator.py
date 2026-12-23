@@ -103,6 +103,9 @@ class Table:
             if last and last.speaker == p.id:
                 s -= 5
             s -= recent.count(p.id) * 1.5
+            silent = self._turns_silent(p.id)
+            if silent >= self.cfg.silence_bonus_after:
+                s += 2.5  # quem está calado há muito tempo tende a entrar
             if last and last.speaker != p.id and p.mention_re.search(last.text):
                 s += 5 if last.speaker == USER_ID else 3.5
             if last and last.speaker not in (USER_ID, WAITER_ID, p.id):
@@ -112,6 +115,13 @@ class Table:
             s += self.rng.random() * 2
             scored.append((p, s))
         return sorted(scored, key=lambda x: x[1], reverse=True)
+
+    def _turns_silent(self, pid: str) -> int:
+        agent_msgs = [m.speaker for m in self.state.log if m.speaker not in (USER_ID, WAITER_ID)]
+        for i, sp in enumerate(reversed(agent_msgs)):
+            if sp == pid:
+                return i
+        return len(agent_msgs)
 
     async def speak(self, p: Persona, aside: bool = False) -> Message | None:
         snippets = self._snippets(p.id)
@@ -134,6 +144,9 @@ class Table:
         if not text:
             return None
         text = checks.strip_vocative(text.removeprefix(f"{p.nome}:").strip(), self.vocative)
+        recent_agent = [m.text for m in self.state.log if m.speaker not in (USER_ID, WAITER_ID)][-3:]
+        if checks.ACTION.search(text) and any(checks.ACTION.search(t) for t in recent_agent):
+            text = checks.strip_actions(text)  # gesto em toda fala vira tique
         meta = {k: v.get(k) for k in ("leitura", "reacao", "jogada", "ponto", "angulo", "_refeita") if v.get(k)}
         msg = Message(p.id, text, "aparte" if aside else "fala", meta)
         self.state.log.append(msg)

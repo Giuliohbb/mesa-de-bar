@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 LOWER_IS_BETTER = {"repeticao_taxa", "similaridade_media", "vocativos", "muletas", "jargao", "vazamento_perfil",
-                   "falas_citando_usuario", "refeitas", "palavras_por_fala"}
+                   "falas_citando_usuario", "refeitas", "palavras_por_fala", "palavras_max", "acoes_taxa"}
 JUDGE_KEYS = ("fio", "roda_de_amigos", "especificidade", "naturalidade", "simplicidade", "variedade")
 
 

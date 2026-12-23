@@ -29,6 +29,7 @@ class Config:
     waiter_every: int = 4  # o garçom roda a cada N turnos
     waiter_if_mean_urge_below: float = 3.0
     aside_min_urge: int = 9
+    silence_bonus_after: int = 6  # falas de outros desde a última vez que o agente falou
     aside_probability: float = 0.5
     repetition_threshold: float = 0.34  # Jaccard acima disso força refazer a fala
     rag_k: int = 3  # trechos do corpus por fala (0 desliga)

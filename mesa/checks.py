@@ -29,6 +29,14 @@ _STOP = {
 }
 
 
+ACTION = re.compile(r"\*[^*\n]{1,80}\*")
+
+
+def strip_actions(text: str) -> str:
+    out = re.sub(r"\s{2,}", " ", ACTION.sub("", text)).strip()
+    return out[:1].upper() + out[1:] if out else out
+
+
 def words(text: str) -> set[str]:
     t = unicodedata.normalize("NFD", text.lower())
     t = "".join(c for c in t if unicodedata.category(c) != "Mn")
