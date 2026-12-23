@@ -46,6 +46,7 @@ def rule_metrics(state: TableState, personas: list[Persona], repetition_threshol
         "refeitas": sum(1 for m in agent_msgs if m.meta.get("_refeita")),
         "distribuicao_turnos": dict(count),
         "equilibrio_turnos": round(entropy, 3),
+        "top3_participacao": round(sum(c for _, c in count.most_common(3)) / n, 3),
         "palavras_por_fala": round(sum(len(m.text.split()) for m in agent_msgs) / n, 1),
         "palavras_max": max((len(m.text.split()) for m in agent_msgs), default=0),
         "perguntas_taxa": round(sum(m.text.rstrip().endswith("?") for m in agent_msgs) / n, 3),

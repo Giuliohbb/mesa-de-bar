@@ -42,3 +42,19 @@ pergunta direto; os seguintes falam com a mesa), formato de fala variado, no má
 um rival acabou de falar, fala que começa igual a outra recente é refeita, garçom limitado a um comentário curto de
 boteco, métrica perguntas_taxa. Chamadas ao Claude Code com prompt de sistema próprio, sem ferramentas e sem MCP.
 A avaliar.
+
+## 2026-12-23 · rodada com as mudanças contra a banca (cenário ambicao, usuário fictício)
+Regra: falas citando o usuário 0.167 -> 0.0, palavras por fala 34.2 -> 28.4, perguntas 33%, demais métricas limpas.
+Juiz: roda de amigos 3 -> 4, demais iguais (fio 4, especificidade 4, naturalidade 3, simplicidade 4, variedade 4).
+Fidelidade: Schopenhauer 4 -> 5, Sêneca 3 -> 4, demais 4.
+Custo: tokens de entrada 2.09 milhões -> 237 mil nas mesmas 88 chamadas (prompt de sistema próprio, sem ferramentas). Mantida.
+
+Diagnóstico do juiz: quase toda fala é tirada polida com metáfora e fecho de efeito, sem hesitação nem frase banal;
+perguntas boas ficam no ar porque a conversa troca de assunto (o garçom e o roteiro interrompem).
+Leitura manual: com seis pessoas a conversa fica cíclica; parece melhor ter uns três engajados e o resto entrando
+de vez em quando.
+
+Mudança: núcleo de 3 por fio (os outros pagam penalidade e entram com aparte ou quando chamados; quem o usuário chama
+entra no núcleo; o núcleo é refeito quando o garçom abre fio novo), registro de fala sorteado por turno (curta e
+simples, pensando em voz alta, concessão), quem fala depois de uma pergunta tem que responder, garçom não interrompe
+pergunta pendente, opções --pessoas e --nucleo, cenário trio, métrica top3_participacao. A avaliar.

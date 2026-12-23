@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -47,7 +48,7 @@ def show(table: Table, m: Message, debug: bool) -> None:
     tag = " (aparte)" if m.kind == "aparte" else ""
     console.print(Text(f"{p.nome}{tag}: ", style=f"bold {p.cor}") + Text(m.text))
     if debug and m.meta:
-        for k in ("leitura", "reacao", "jogada", "_refeita"):
+        for k in ("registro", "leitura", "reacao", "jogada", "_refeita"):
             if m.meta.get(k):
                 console.print(Text(f"    {k}: {m.meta[k]}", style="dim"))
 
@@ -74,7 +75,12 @@ def thoughts(table: Table) -> None:
 async def main_async(args: argparse.Namespace) -> None:
     load_dotenv()
     cfg = DEFAULT.cheap() if args.barato else DEFAULT
+    if args.nucleo is not None:
+        cfg = replace(cfg, core_size=args.nucleo)
     personas = load_table(args.mesa)
+    if args.pessoas:
+        wanted = [x.strip() for x in args.pessoas.split(",")]
+        personas = [p for p in personas if p.id in wanted]
     state = TableState.load(Path(args.carregar)) if args.carregar else TableState.from_env(args.mesa, args.tema)
     if args.perfil:
         state.user_profile = args.perfil
@@ -134,6 +140,8 @@ def main() -> None:
     ap.add_argument("--tema", default="ego, vaidade e valor social")
     ap.add_argument("--perfil", default=None, help="contexto de fundo sobre você (ou MESA_USER_PROFILE no .env)")
     ap.add_argument("--provedor", default="auto", choices=PROVIDERS, help="auto, claude-code (assinatura), anthropic (chave) ou openai-compat")
+    ap.add_argument("--pessoas", default=None, help="ids separados por vírgula, ex. munger,feynman,suassuna")
+    ap.add_argument("--nucleo", type=int, default=None, help="quantos ficam no centro da conversa (0 = todos)")
     ap.add_argument("--barato", action="store_true", help="usa o modelo menor em todas as etapas")
     ap.add_argument("--debug", action="store_true", help="mostra o raciocínio de cada fala")
     ap.add_argument("--sem-embeddings", action="store_true", help="RAG só por palavras-chave")

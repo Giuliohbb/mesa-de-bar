@@ -32,10 +32,14 @@ def free_angles(p: Persona, state: TableState) -> str:
     return "; ".join(free)
 
 
-def table_situation(state: TableState) -> str:
+def table_situation(state: TableState, persona: Persona | None = None) -> str:
     """Instruções que dependem do momento da conversa, calculadas sem LLM."""
     log = state.log
     notes = []
+    last = log[-1] if log else None
+    if persona and last and last.speaker not in (USER_ID, WAITER_ID, persona.id) and last.text.rstrip().endswith("?"):
+        notes.append("A última fala terminou numa pergunta. Antes de mudar de assunto, responda essa pergunta de verdade, "
+                     "mesmo que ela não tenha sido pra você, ou diga por que ela está errada.")
     last_user = max((i for i, m in enumerate(log) if m.speaker == USER_ID), default=None)
     if last_user is not None:
         after = [m for m in log[last_user + 1 :] if m.speaker not in (USER_ID, WAITER_ID)]
@@ -45,7 +49,7 @@ def table_situation(state: TableState) -> str:
                 f"O {state.user_name} acabou de falar."
                 + (" Ele fez uma pergunta: responda a pergunta dele de forma direta antes de qualquer outra coisa." if question else "")
             )
-        elif len(after) >= 1:
+        elif len(after) <= 4:
             notes.append(
                 f"Já responderam ao {state.user_name}. Agora fale com quem está na mesa: reaja ao que outra pessoa disse "
                 f"depois dele, discordando, completando ou brincando. Só fale de novo com o {state.user_name} se ele for "
@@ -116,13 +120,14 @@ def speak_prompt(
     snippets: list[str],
     aside: bool = False,
     extra: str = "",
+    style: str = "",
 ) -> str:
     ag = state.agent(p.id)
     recent_moves = ", ".join(ag.moves[-3:]) or "nenhuma ainda"
     length = "É um aparte: uma única frase curta." if aside else "De 1 a 3 frases curtas."
     return f"""{_base(p, state, personas, window, snippets)}
 
-{('Momento da conversa:' + chr(10) + table_situation(state) + chr(10)) if table_situation(state) else ''}
+{('Momento da conversa:' + chr(10) + table_situation(state, p) + chr(10)) if table_situation(state, p) else ''}{('Registro desta fala: ' + style + chr(10)) if style else ''}
 Seu impulso de agora há pouco: "{ag.thought}" (é só um impulso, não precisa falar disso).
 Você quer falar com: {ag.target or 'mesa'}.
 Ângulos seus ainda não usados hoje: {free_angles(p, state)}.

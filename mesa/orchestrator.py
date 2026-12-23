@@ -52,6 +52,7 @@ class Table:
         self.cfg = config
         self.retrieve = retriever
         self.rng = rng or random.Random()
+        self.core: set[str] | None = None
         self.vocative = checks.vocative_pattern([p.nome for p in personas] + [state.user_name, *(a for p in personas for a in p.apelidos)])
 
     # ---------- utilidades ----------
@@ -64,6 +65,9 @@ class Table:
 
     def user_says(self, text: str) -> Message:
         msg = Message(USER_ID, text.strip())
+        named = {p.id for p in self.personas.values() if p.mention_re.search(text)}
+        if named and self.core is not None:
+            self.core |= named  # quem o usuário chama entra no centro
         self.state.log.append(msg)
         self.state.thread = f"responder ao que o {self.state.user_name} acabou de dizer: {text.strip()[:200]}"
         return msg
@@ -92,8 +96,19 @@ class Table:
             if v.get("agenda"):
                 ag.agenda = str(v["agenda"])
 
+    def pick_core(self) -> None:
+        """Escolhe quem fica no centro da conversa neste fio: os de maior vontade agora."""
+        n = self.cfg.core_size
+        if n <= 0 or n >= len(self.personas):
+            self.core = set(self.personas)
+            return
+        by_urge = sorted(self.personas, key=lambda pid: (self.state.agent(pid).urge, self.rng.random()), reverse=True)
+        self.core = set(by_urge[:n])
+
     def rank(self) -> list[tuple[Persona, float]]:
         log = self.state.log
+        if self.core is None:
+            self.pick_core()
         last = log[-1] if log else None
         recent = [m.speaker for m in log[-4:]]
         scored = []
@@ -110,8 +125,11 @@ class Table:
             silent = self._turns_silent(p.id)
             if silent >= self.cfg.silence_bonus_after:
                 s += 2.5  # quem está calado há muito tempo tende a entrar
-            if last and last.speaker != p.id and p.mention_re.search(last.text):
+            mentioned = bool(last and last.speaker != p.id and p.mention_re.search(last.text))
+            if mentioned:
                 s += 5 if last.speaker == USER_ID else 3.5
+            if self.core is not None and p.id not in self.core and not mentioned:
+                s -= self.cfg.periphery_penalty
             if last and last.speaker not in (USER_ID, WAITER_ID, p.id):
                 last_name = self.personas[last.speaker].nome.split()[-1].lower()
                 if last_name in ag.target.lower():
@@ -127,9 +145,23 @@ class Table:
                 return i
         return len(agent_msgs)
 
+    STYLES = [
+        ("", 5),
+        ("curta e simples, até 12 palavras, sem metáfora e sem tirada", 3),
+        ("pensando em voz alta: pode hesitar, se corrigir no meio ou deixar a ideia meio solta", 2),
+        ("dê razão a alguém em algo específico antes de qualquer porém, ou sem porém nenhum", 2),
+    ]
+
+    def _style(self) -> str:
+        if not self.cfg.style_hints:
+            return ""
+        styles, weights = zip(*self.STYLES)
+        return self.rng.choices(styles, weights=weights)[0]
+
     async def speak(self, p: Persona, aside: bool = False) -> Message | None:
         snippets = self._snippets(p.id)
-        prompt = prompts.speak_prompt(p, self.state, self.personas, self.cfg.transcript_window, snippets, aside)
+        style = "" if aside else self._style()
+        prompt = prompts.speak_prompt(p, self.state, self.personas, self.cfg.transcript_window, snippets, aside, style=style)
         v = await self.llm.complete_json(prompt, self.cfg.speak)
         text = str(v.get("fala", "")).strip()
 
@@ -139,7 +171,7 @@ class Table:
                 f"- Atenção: sua primeira tentativa (\"{text[:140]}\") {problem}. "
                 "Diga outra coisa, com outro ângulo e outras palavras."
             )
-            prompt = prompts.speak_prompt(p, self.state, self.personas, self.cfg.transcript_window, snippets, aside, extra)
+            prompt = prompts.speak_prompt(p, self.state, self.personas, self.cfg.transcript_window, snippets, aside, extra, style)
             v2 = await self.llm.complete_json(prompt, self.cfg.speak)
             if v2.get("fala"):
                 v, text = v2, str(v2["fala"]).strip()
@@ -152,6 +184,8 @@ class Table:
         if checks.ACTION.search(text) and any(checks.ACTION.search(t) for t in recent_agent):
             text = checks.strip_actions(text)  # gesto em toda fala vira tique
         meta = {k: v.get(k) for k in ("leitura", "reacao", "jogada", "ponto", "angulo", "_refeita") if v.get(k)}
+        if style:
+            meta["registro"] = style
         msg = Message(p.id, text, "aparte" if aside else "fala", meta)
         self.state.log.append(msg)
         ag = self.state.agent(p.id)
@@ -196,11 +230,14 @@ class Table:
         if msg:
             events.append(TurnEvent("spoke", msg))
 
-        second = next((p for p, _ in ranking if p.id != main.id), None)
+        # Aparte: de preferência de quem está fora do núcleo, que assim aparece de vez em quando.
+        outside = [p for p, _ in ranking if p.id != main.id and self.core and p.id not in self.core]
+        pool = outside or [p for p, _ in ranking if p.id != main.id]
+        second = max(pool, key=lambda p: self.state.agent(p.id).urge, default=None)
         if (
             not force
             and second
-            and self.state.agent(second.id).urge >= self.cfg.aside_min_urge
+            and self.state.agent(second.id).urge >= self.cfg.aside_min_urge - (1 if outside else 0)
             and self.rng.random() < self.cfg.aside_probability
         ):
             aside = await self.speak(second, aside=True)
@@ -209,7 +246,13 @@ class Table:
 
         self.state.turns += 1
         mean = sum(self.state.agent(p).urge for p in self.personas) / len(self.personas)
-        if self.state.turns % self.cfg.waiter_every == 0 or mean < self.cfg.waiter_if_mean_urge_below:
+        last = self.state.log[-1] if self.state.log else None
+        pending_question = bool(last and last.text.rstrip().endswith("?"))
+        if not pending_question and (
+            self.state.turns % self.cfg.waiter_every == 0 or mean < self.cfg.waiter_if_mean_urge_below
+        ):
             w = await self.waiter()
             events.append(TurnEvent("waiter", w))
+            if w:  # fio novo: o núcleo é escolhido de novo
+                self.core = None
         return events

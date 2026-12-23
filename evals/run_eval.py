@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from dataclasses import replace
 import json
 import random
 from datetime import datetime
@@ -48,6 +49,10 @@ def load_scenarios(name: str | None) -> list[dict]:
 
 async def run_scenario(sc: dict, llm, cfg, use_judge: bool, seed: int) -> dict:
     personas = load_table(sc["mesa"])
+    if sc.get("pessoas"):
+        personas = [p for p in personas if p.id in sc["pessoas"]]
+    if sc.get("nucleo") is not None:
+        cfg = replace(cfg, core_size=sc["nucleo"])
     state = TableState(table=sc["mesa"], topic=sc["tema"], user_name=sc.get("nome_usuario", "Rafa"))
     if sc.get("perfil"):
         state.user_profile = sc["perfil"]
@@ -99,11 +104,15 @@ def report(results: list[dict], usage, out: Path) -> str:
 async def main_async(args) -> None:
     load_dotenv()
     cfg = DEFAULT.cheap() if args.barato else DEFAULT
+    if args.nucleo is not None:
+        cfg = replace(cfg, core_size=args.nucleo)
     llm = make_llm(args.provedor)
     out = ROOT / "runs" / datetime.now().strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
     results = []
     for sc in load_scenarios(args.cenario):
+        if args.pessoas:
+            sc["pessoas"] = [x.strip() for x in args.pessoas.split(",")]
         print(f"rodando {sc['_file']}…")
         r = await run_scenario(sc, llm, cfg, not args.sem_juiz, args.seed)
         r["_state"].save(out / f"{sc['_file']}.json")
@@ -118,6 +127,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cenario", default=None)
     ap.add_argument("--provedor", default="auto", choices=PROVIDERS, help="auto, claude-code (assinatura), anthropic (chave) ou openai-compat")
+    ap.add_argument("--pessoas", default=None, help="ids separados por vírgula, ex. munger,feynman,suassuna")
+    ap.add_argument("--nucleo", type=int, default=None, help="quantos ficam no centro da conversa (0 = todos)")
     ap.add_argument("--barato", action="store_true")
     ap.add_argument("--sem-juiz", action="store_true")
     ap.add_argument("--seed", type=int, default=7)

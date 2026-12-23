@@ -23,6 +23,8 @@ This repo treats those failures as measurable problems and iterates against them
 4. **Check.** Cheap rule checks catch repetition, banned tics, opening with someone's name and leaks of the user's profile. A failing line is regenerated once.
 5. **Waiter.** Every few turns, or when the table goes quiet, a waiter agent summarizes the conversation and throws in a new topic if the current one is exhausted.
 
+With many people at the table the talk gets cyclical, so by default only three agents form the core of each thread. The others pay a penalty to speak and mostly come in with short asides or when someone calls them. The core is picked again whenever the waiter opens a new thread.
+
 Each agent keeps a short memory of the points it already made and the angles it already used, so it is pushed toward new material.
 
 ## Retrieval
@@ -49,6 +51,8 @@ cp .env.example .env               # pick how to call the model (see below)
 
 mesa --mesa moderna --tema "o que é sucesso de verdade"
 mesa --barato --debug              # cheaper models, shows each line's reasoning
+mesa --mesa moderna --pessoas munger,feynman,suassuna   # pick who sits at the table
+mesa --nucleo 2                    # how many stay at the center (0 = everyone equal)
 mesa-eval --barato                 # run the eval scenarios
 pytest                             # offline tests with a fake model
 ```

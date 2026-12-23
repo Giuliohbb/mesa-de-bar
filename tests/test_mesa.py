@@ -164,3 +164,22 @@ def test_situation_and_opening():
     assert "Já responderam" in prompts.table_situation(s)
     assert checks.same_opening("Ruim nada. Olha só", ["Ruim nada, depende"])
     assert not checks.same_opening("Pois é, mas", ["Ruim nada, depende"])
+
+
+async def test_core_and_periphery():
+    personas = load_table("moderna")
+    state = TableState(table="moderna", topic="x")
+    table = Table(personas, state, FakeLLM(), DEFAULT, rng=random.Random(5))
+    await table.listen()
+    table.pick_core()
+    assert len(table.core) == 3 and "munger" in table.core  # munger tem a maior vontade no LLM falso
+    table.user_says("Silvio, o que você acha?")
+    assert "silvio" in table.core
+
+
+def test_style_hint_reaches_prompt():
+    from mesa import prompts
+    personas = load_table("classica")
+    s = TableState(table="classica", topic="x")
+    txt = prompts.speak_prompt(personas[0], s, {p.id: p for p in personas}, 10, [], style="curta e simples")
+    assert "Registro desta fala: curta e simples" in txt
