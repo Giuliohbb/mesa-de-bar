@@ -43,7 +43,7 @@ Each persona can have a corpus of its own words in `corpus/<persona_id>/` (books
 ```bash
 git clone https://github.com/Giuliohbb/mesa-de-bar
 cd mesa-de-bar
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate   # on Ubuntu you may need: sudo apt install python3-venv
 pip install -e ".[dev]"            # add ,rag for embeddings
 cp .env.example .env               # put your Anthropic API key there
 
