@@ -10,6 +10,7 @@ import asyncio
 import json
 import os
 import re
+import shutil
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -103,3 +104,147 @@ class AnthropicLLM:
         except ValueError:
             retry = prompt + "\n\nSua resposta anterior não era JSON válido. Responda SOMENTE com o objeto JSON."
             return parse_json(await self.complete(retry, stage, system))
+
+
+def _alias(model: str) -> str:
+    """Converte o nome completo do modelo no apelido que o Claude Code aceita."""
+    for name in ("haiku", "sonnet", "opus"):
+        if name in model:
+            return name
+    return model
+
+
+class ClaudeCodeLLM:
+    """Usa o Claude Code em modo não interativo (`claude -p`), que consome a sua
+    assinatura (Pro, Max ou Ultra) quando você está logado com ela, em vez de
+    créditos de API. Uso pessoal: pra oferecer o projeto a outras pessoas, use
+    chave de API.
+    """
+
+    def __init__(self, max_concurrency: int = 3, timeout: float = 180):
+        if not shutil.which("claude"):
+            raise RuntimeError("Claude Code não encontrado. Instale e rode `claude` uma vez pra fazer login.")
+        self.usage = Usage()
+        self._sem = asyncio.Semaphore(max_concurrency)
+        self.timeout = timeout
+        # Sem isso, uma ANTHROPIC_API_KEY no ambiente teria prioridade sobre a assinatura.
+        self._env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+
+    async def complete(self, prompt: str, stage: StageConfig, system: str | None = None) -> str:
+        full = f"{system}\n\n{prompt}" if system else prompt
+        full = (
+            "Responda apenas com o texto pedido abaixo. Não use ferramentas, não leia nem crie arquivos.\n\n" + full
+        )
+        args = ["claude", "-p", "--output-format", "json", "--model", _alias(stage.model)]
+        async with self._sem:
+            proc = await asyncio.create_subprocess_exec(
+                *args,
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+                env=self._env,
+                cwd=os.path.expanduser("~"),
+            )
+            try:
+                out, err = await asyncio.wait_for(proc.communicate(full.encode()), self.timeout)
+            except asyncio.TimeoutError:
+                proc.kill()
+                raise RuntimeError("claude -p demorou demais")
+        if proc.returncode != 0:
+            raise RuntimeError(f"claude -p falhou: {err.decode()[:300] or out.decode()[:300]}")
+        return self._result(out.decode(), stage.model)
+
+    def _result(self, stdout: str, model: str) -> str:
+        data = parse_json(stdout)
+        if data.get("is_error"):
+            raise RuntimeError(f"claude -p: {str(data.get('result'))[:300]}")
+        u = data.get("usage") or {}
+        self.usage.add(model, int(u.get("input_tokens", 0) or 0), int(u.get("output_tokens", 0) or 0))
+        return str(data.get("result", ""))
+
+    async def complete_json(self, prompt: str, stage: StageConfig, system: str | None = None) -> dict[str, Any]:
+        text = await self.complete(prompt, stage, system)
+        try:
+            return parse_json(text)
+        except ValueError:
+            retry = prompt + "\n\nSua resposta anterior não era JSON válido. Responda SOMENTE com o objeto JSON."
+            return parse_json(await self.complete(retry, stage, system))
+
+
+class OpenAICompatLLM:
+    """Qualquer provedor com API compatível com a da OpenAI (Gemini, Groq, OpenRouter, Ollama local).
+
+    Configure no .env: MESA_BASE_URL, MESA_API_KEY, MESA_MODEL (e opcionalmente MESA_MODEL_SMALL).
+    """
+
+    def __init__(self, base_url: str, api_key: str, model: str, small_model: str | None = None, max_concurrency: int = 4):
+        import httpx
+
+        self.base_url = base_url.rstrip("/")
+        self.model, self.small = model, small_model or model
+        self.usage = Usage()
+        self._sem = asyncio.Semaphore(max_concurrency)
+        self._http = httpx.AsyncClient(timeout=120, headers={"Authorization": f"Bearer {api_key}"})
+
+    def _pick(self, stage: StageConfig) -> str:
+        return self.small if "haiku" in stage.model else self.model
+
+    async def complete(self, prompt: str, stage: StageConfig, system: str | None = None) -> str:
+        model = self._pick(stage)
+        msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+        body: dict[str, Any] = {"model": model, "messages": msgs, "max_tokens": stage.max_tokens}
+        if stage.temperature is not None:
+            body["temperature"] = stage.temperature
+        for attempt in range(4):
+            async with self._sem:
+                r = await self._http.post(f"{self.base_url}/chat/completions", json=body)
+            if r.status_code == 429 and attempt < 3:  # limite do plano grátis: espera e tenta de novo
+                await asyncio.sleep(float(r.headers.get("retry-after", 10 * (attempt + 1))))
+                continue
+            r.raise_for_status()
+            break
+        data = r.json()
+        u = data.get("usage") or {}
+        self.usage.add(model, int(u.get("prompt_tokens", 0) or 0), int(u.get("completion_tokens", 0) or 0))
+        return data["choices"][0]["message"]["content"] or ""
+
+    async def complete_json(self, prompt: str, stage: StageConfig, system: str | None = None) -> dict[str, Any]:
+        text = await self.complete(prompt, stage, system)
+        try:
+            return parse_json(text)
+        except ValueError:
+            retry = prompt + "\n\nSua resposta anterior não era JSON válido. Responda SOMENTE com o objeto JSON."
+            return parse_json(await self.complete(retry, stage, system))
+
+
+PROVIDERS = ("auto", "claude-code", "anthropic", "openai-compat")
+
+
+def make_llm(provider: str = "auto"):
+    """Escolhe o provedor. Em "auto": chave de API se existir, senão Claude Code
+    (assinatura), senão um provedor compatível com OpenAI configurado no .env."""
+    provider = provider or os.environ.get("MESA_PROVIDER", "auto")
+    if provider == "auto":
+        provider = os.environ.get("MESA_PROVIDER", "auto")
+    if provider == "auto":
+        if os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-"):
+            provider = "anthropic"
+        elif shutil.which("claude"):
+            provider = "claude-code"
+        elif os.environ.get("MESA_BASE_URL"):
+            provider = "openai-compat"
+        else:
+            raise RuntimeError(
+                "Nenhum provedor configurado. Opções: instale o Claude Code e faça login (usa sua assinatura), "
+                "coloque ANTHROPIC_API_KEY no .env, ou configure MESA_BASE_URL, MESA_API_KEY e MESA_MODEL."
+            )
+    if provider == "anthropic":
+        return AnthropicLLM()
+    if provider == "claude-code":
+        return ClaudeCodeLLM()
+    if provider == "openai-compat":
+        return OpenAICompatLLM(
+            os.environ["MESA_BASE_URL"], os.environ.get("MESA_API_KEY", ""), os.environ["MESA_MODEL"],
+            os.environ.get("MESA_MODEL_SMALL"),
+        )
+    raise ValueError(f"Provedor desconhecido: {provider}. Opções: {', '.join(PROVIDERS)}")

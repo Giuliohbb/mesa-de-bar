@@ -112,3 +112,20 @@ async def test_eval_scenario_and_report(tmp_path):
     assert r["juiz"]["fio"] == 3
     md = report([r], Usage(), tmp_path)
     assert "mesa_sozinha" in md and "Juiz" in md
+
+
+def test_llm_helpers(monkeypatch):
+    from mesa import llm as L
+
+    assert L._alias("claude-haiku-5-5") == "haiku" and L._alias("claude-opus-5-5") == "opus"
+    cc = object.__new__(L.ClaudeCodeLLM)
+    cc.usage = L.Usage()
+    out = '{"type":"result","is_error":false,"result":"{\\"fala\\": \\"oi\\"}","usage":{"input_tokens":10,"output_tokens":3}}'
+    assert L.parse_json(cc._result(out, "claude-sonnet-5-5"))["fala"] == "oi"
+    assert cc.usage.input_tokens == 10
+
+    for var in ("ANTHROPIC_API_KEY", "MESA_BASE_URL", "MESA_PROVIDER"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(L.shutil, "which", lambda _: None)
+    with pytest.raises(RuntimeError):
+        L.make_llm("auto")

@@ -45,13 +45,21 @@ git clone https://github.com/Giuliohbb/mesa-de-bar
 cd mesa-de-bar
 python3 -m venv .venv && source .venv/bin/activate   # on Ubuntu you may need: sudo apt install python3-venv
 pip install -e ".[dev]"            # add ,rag for embeddings
-cp .env.example .env               # put your Anthropic API key there
+cp .env.example .env               # pick how to call the model (see below)
 
 mesa --mesa moderna --tema "o que é sucesso de verdade"
 mesa --barato --debug              # cheaper models, shows each line's reasoning
 mesa-eval --barato                 # run the eval scenarios
 pytest                             # offline tests with a fake model
 ```
+
+### Model providers
+
+`--provedor auto` (the default) picks the first one available.
+
+- **anthropic.** An Anthropic API key in `.env`, billed per use.
+- **claude-code.** Runs each call through `claude -p` with Claude Code signed in to your Claude subscription, so it uses your plan limits instead of API credits. Good for personal experiments.
+- **openai-compat.** Any OpenAI compatible endpoint, including providers with free tiers and a local Ollama. Set `MESA_BASE_URL`, `MESA_API_KEY` and `MESA_MODEL`.
 
 Inside the chat, type to speak, press enter for one more line, or use `/rolar 4`, `/dar munger`, `/pensamentos`, `/debug`, `/salvar`, `/uso`.
 

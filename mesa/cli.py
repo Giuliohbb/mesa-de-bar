@@ -27,7 +27,7 @@ from rich.console import Console
 from rich.text import Text
 
 from .config import DEFAULT
-from .llm import AnthropicLLM
+from .llm import PROVIDERS, make_llm
 from .orchestrator import Table
 from .personas import list_tables, load_table
 from .rag import Retriever
@@ -78,7 +78,7 @@ async def main_async(args: argparse.Namespace) -> None:
     state = TableState.load(Path(args.carregar)) if args.carregar else TableState(table=args.mesa, topic=args.tema)
     if args.perfil:
         state.user_profile = args.perfil
-    llm = AnthropicLLM()
+    llm = make_llm(args.provedor)
     table = Table(personas, state, llm, cfg, Retriever(use_embeddings=not args.sem_embeddings))
     debug = args.debug
 
@@ -133,6 +133,7 @@ def main() -> None:
     ap.add_argument("--mesa", default="classica", choices=list_tables())
     ap.add_argument("--tema", default="ego, vaidade e valor social")
     ap.add_argument("--perfil", default=None, help="contexto de fundo sobre você")
+    ap.add_argument("--provedor", default="auto", choices=PROVIDERS, help="auto, claude-code (assinatura), anthropic (chave) ou openai-compat")
     ap.add_argument("--barato", action="store_true", help="usa o modelo menor em todas as etapas")
     ap.add_argument("--debug", action="store_true", help="mostra o raciocínio de cada fala")
     ap.add_argument("--sem-embeddings", action="store_true", help="RAG só por palavras-chave")

@@ -22,7 +22,7 @@ import yaml
 from dotenv import load_dotenv
 
 from mesa.config import DEFAULT
-from mesa.llm import AnthropicLLM
+from mesa.llm import PROVIDERS, make_llm
 from mesa.orchestrator import Table
 from mesa.personas import load_table
 from mesa.prompts import transcript
@@ -98,7 +98,7 @@ def report(results: list[dict], usage, out: Path) -> str:
 async def main_async(args) -> None:
     load_dotenv()
     cfg = DEFAULT.cheap() if args.barato else DEFAULT
-    llm = AnthropicLLM()
+    llm = make_llm(args.provedor)
     out = ROOT / "runs" / datetime.now().strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
     results = []
@@ -116,6 +116,7 @@ async def main_async(args) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cenario", default=None)
+    ap.add_argument("--provedor", default="auto", choices=PROVIDERS, help="auto, claude-code (assinatura), anthropic (chave) ou openai-compat")
     ap.add_argument("--barato", action="store_true")
     ap.add_argument("--sem-juiz", action="store_true")
     ap.add_argument("--seed", type=int, default=7)
