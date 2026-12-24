@@ -4,7 +4,8 @@
 Simulação multiagente de uma conversa de bar entre personas de pensadores (já falecidos) e o usuário. O objetivo é que a conversa soe como essas pessoas realmente pensariam e conversariam, e não como resumos da obra delas.
 
 ## Regras do projeto
-- Conversas e prompts em português do Brasil. README em inglês (build in public).
+- Conversas e prompts em português do Brasil.
+- O README existe em duas versões: `README.md` (inglês, a principal, para o build in public) e `README.pt-BR.md` (português). Toda mudança em um deles tem que ir para o outro no mesmo commit, com o mesmo conteúdo e a mesma ordem de seções.
 - Personas só de pessoas que já morreram. Nunca criar persona em primeira pessoa de alguém vivo.
 - Nunca inventar citações literais nas fichas. Parafrasear.
 - `corpus/` e `indexes/` nunca vão pro git (direitos autorais).
