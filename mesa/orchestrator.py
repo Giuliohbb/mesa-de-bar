@@ -45,15 +45,80 @@ class Table:
         config: Config = DEFAULT,
         retriever: Retriever = _no_rag,
         rng: random.Random | None = None,
+        extra_personas: list[Persona] | None = None,
     ):
-        self.personas = {p.id: p for p in personas}
+        self.personas = {p.id: p for p in personas}  # quem está sentado à mesa
+        self.everyone = {p.id: p for p in [*(extra_personas or []), *personas]}  # quem pode ser chamado
         self.state = state
         self.llm = llm
         self.cfg = config
         self.retrieve = retriever
         self.rng = rng or random.Random()
         self.core: set[str] | None = None
-        self.vocative = checks.vocative_pattern([p.nome for p in personas] + [state.user_name, *(a for p in personas for a in p.apelidos)])
+        self._refresh_vocative()
+
+    def _refresh_vocative(self) -> None:
+        ps = list(self.everyone.values())
+        self.vocative = checks.vocative_pattern([p.nome for p in ps] + [self.state.user_name, *(a for p in ps for a in p.apelidos)])
+
+    @property
+    def active(self) -> dict[str, Persona]:
+        """Quem está na conversa agora: o canto, se houver, ou a mesa toda."""
+        if self.state.side:
+            return {pid: self.personas[pid] for pid in self.state.side if pid in self.personas}
+        return self.personas
+
+    def _private(self) -> dict:
+        return {"privado": list(self.state.side)} if self.state.side else {}
+
+    # ---------- comandos da mesa ----------
+    def command(self, line: str) -> str | None:
+        """Trata /canto, /voltar, /tirar e /chamar. Devolve um texto pra mostrar, ou None se não era comando."""
+        parts = line.strip().split()
+        if not parts or not parts[0].startswith("/"):
+            return None
+        cmd, args = parts[0].lower(), [a.lower().strip(",") for a in parts[1:]]
+        if cmd == "/canto":
+            ids = [a for a in args if a in self.personas][:2]
+            if not ids:
+                return f"Quem? Na mesa: {', '.join(self.personas)}"
+            self.state.side = ids
+            names = " e ".join(self.personas[i].nome for i in ids)
+            self.state.log.append(Message(WAITER_ID, f"{self.state.user_name} puxou {names} pra conversar num canto", "evento"))
+            self.state.thread = f"conversa no canto entre {self.state.user_name} e {names}"
+            return f"Você está no canto com {names}. /voltar pra voltar pra mesa."
+        if cmd == "/voltar":
+            if not self.state.side:
+                return "Você já está na mesa."
+            names = " e ".join(self.personas[i].nome for i in self.state.side if i in self.personas)
+            self.state.side = []
+            self.state.log.append(Message(WAITER_ID, f"{self.state.user_name} e {names} voltaram pra mesa", "evento"))
+            self.state.thread = ""
+            self.core = None
+            return "De volta à mesa."
+        if cmd == "/tirar":
+            pid = args[0] if args else ""
+            if pid not in self.personas:
+                return f"Na mesa: {', '.join(self.personas)}"
+            p = self.personas.pop(pid)
+            self.state.side = [x for x in self.state.side if x != pid]
+            if self.core:
+                self.core.discard(pid)
+            self.state.log.append(Message(WAITER_ID, f"{p.nome} pagou a parte dele e foi embora", "evento"))
+            return f"{p.nome} saiu da mesa."
+        if cmd == "/chamar":
+            pid = args[0] if args else ""
+            if pid in self.personas:
+                return f"{self.personas[pid].nome} já está na mesa."
+            if pid not in self.everyone:
+                return f"Dá pra chamar: {', '.join(x for x in self.everyone if x not in self.personas) or 'ninguém'}"
+            p = self.everyone[pid]
+            self.personas[pid] = p
+            self.state.log.append(Message(WAITER_ID, f"{p.nome} puxou uma cadeira e sentou", "evento"))
+            if self.core is not None:
+                self.core.add(pid)
+            return f"{p.nome} chegou na mesa."
+        return None
 
     # ---------- utilidades ----------
     def _snippets(self, pid: str) -> list[str]:
@@ -65,6 +130,7 @@ class Table:
 
     def user_says(self, text: str) -> Message:
         msg = Message(USER_ID, text.strip())
+        msg.meta.update(self._private())
         named = {p.id for p in self.personas.values() if p.mention_re.search(text)}
         if named and self.core is not None:
             self.core |= named  # quem o usuário chama entra no centro
@@ -75,13 +141,15 @@ class Table:
     # ---------- etapas ----------
     async def listen(self) -> None:
         async def one(p: Persona) -> tuple[str, dict]:
-            prompt = prompts.listen_prompt(p, self.state, self.personas, self.cfg.transcript_window, self._snippets(p.id))
+            prompt = prompts.listen_prompt(p, self.state, self.active, self.cfg.transcript_window, self._snippets(p.id))
             try:
                 return p.id, await self.llm.complete_json(prompt, self.cfg.listen)
             except Exception as e:  # um agente falhar não derruba a mesa
                 return p.id, {"_erro": str(e)}
 
-        results = await asyncio.gather(*(one(p) for p in self.personas.values()))
+        if len(self.active) == 1:
+            return  # a dois não há quem disputar a vez
+        results = await asyncio.gather(*(one(p) for p in self.active.values()))
         for pid, v in results:
             ag = self.state.agent(pid)
             if "_erro" in v:
@@ -112,14 +180,15 @@ class Table:
         last = log[-1] if log else None
         recent = [m.speaker for m in log[-4:]]
         scored = []
-        for p in self.personas.values():
+        in_side = bool(self.state.side)
+        for p in self.active.values():
             ag = self.state.agent(p.id)
             s = float(ag.urge)
             if last and last.speaker == p.id:
                 s -= 5
             s -= recent.count(p.id) * 1.5
-            if last and last.speaker not in (USER_ID, WAITER_ID, p.id):
-                rival = self.personas[last.speaker]
+            if last and last.speaker in self.everyone and last.speaker != p.id:
+                rival = self.everyone[last.speaker]
                 if any(n.lower() in p.adversarios.lower() for n in [rival.nome, rival.nome.split()[-1]]):
                     s += 1.5  # rival acabou de falar
             silent = self._turns_silent(p.id)
@@ -128,10 +197,10 @@ class Table:
             mentioned = bool(last and last.speaker != p.id and p.mention_re.search(last.text))
             if mentioned:
                 s += 5 if last.speaker == USER_ID else 3.5
-            if self.core is not None and p.id not in self.core and not mentioned:
+            if not in_side and self.core is not None and p.id not in self.core and not mentioned:
                 s -= self.cfg.periphery_penalty
-            if last and last.speaker not in (USER_ID, WAITER_ID, p.id):
-                last_name = self.personas[last.speaker].nome.split()[-1].lower()
+            if last and last.speaker in self.everyone and last.speaker != p.id:
+                last_name = self.everyone[last.speaker].nome.split()[-1].lower()
                 if last_name in ag.target.lower():
                     s += 2
             s += self.rng.random() * 2
@@ -161,7 +230,7 @@ class Table:
     async def speak(self, p: Persona, aside: bool = False) -> Message | None:
         snippets = self._snippets(p.id)
         style = "" if aside else self._style()
-        prompt = prompts.speak_prompt(p, self.state, self.personas, self.cfg.transcript_window, snippets, aside, style=style)
+        prompt = prompts.speak_prompt(p, self.state, self.active, self.cfg.transcript_window, snippets, aside, style=style)
         v = await self.llm.complete_json(prompt, self.cfg.speak)
         text = str(v.get("fala", "")).strip()
 
@@ -171,7 +240,7 @@ class Table:
                 f"- Atenção: sua primeira tentativa (\"{text[:140]}\") {problem}. "
                 "Diga outra coisa, com outro ângulo e outras palavras."
             )
-            prompt = prompts.speak_prompt(p, self.state, self.personas, self.cfg.transcript_window, snippets, aside, extra, style)
+            prompt = prompts.speak_prompt(p, self.state, self.active, self.cfg.transcript_window, snippets, aside, extra, style)
             v2 = await self.llm.complete_json(prompt, self.cfg.speak)
             if v2.get("fala"):
                 v, text = v2, str(v2["fala"]).strip()
@@ -186,8 +255,11 @@ class Table:
         meta = {k: v.get(k) for k in ("leitura", "reacao", "jogada", "ponto", "angulo", "_refeita") if v.get(k)}
         if style:
             meta["registro"] = style
+        meta.update(self._private())
         msg = Message(p.id, text, "aparte" if aside else "fala", meta)
         self.state.log.append(msg)
+        if self.state.bridge_uses > 0:
+            self.state.bridge_uses -= 1
         ag = self.state.agent(p.id)
         ag.remember(str(v.get("ponto") or text[:80]), v.get("angulo"), v.get("jogada"))
         ag.urge = 0
@@ -207,14 +279,19 @@ class Table:
 
     async def waiter(self) -> Message | None:
         prompt = prompts.waiter_prompt(self.state, self.personas, 18)
+        self.state.bridge_uses = 0
         v = await self.llm.complete_json(prompt, self.cfg.waiter)
         if v.get("resumo"):
             self.state.summary = str(v["resumo"])
         msg = None
         line = str(v.get("provocacao") or "").strip()
-        if v.get("esgotado") and line and len(line.split()) <= 30:
-            msg = Message(WAITER_ID, line, "provocacao")
-            self.state.log.append(msg)
+        if v.get("esgotado"):
+            if self.cfg.waiter_speaks and line and len(line.split()) <= 30:
+                msg = Message(WAITER_ID, line, "provocacao")
+                self.state.log.append(msg)
+            else:  # a própria mesa escorrega pro assunto vizinho
+                self.state.bridge = str(v.get("ponte") or line)
+                self.state.bridge_uses = self.cfg.bridge_uses if self.state.bridge else 0
         if v.get("fio"):
             self.state.thread = str(v["fio"])
         return msg
@@ -225,6 +302,8 @@ class Table:
         await self.listen()
         events.append(TurnEvent("listened"))
         ranking = self.rank()
+        if not ranking:
+            return events
         main = self.personas[force] if force else ranking[0][0]
         msg = await self.speak(main)
         if msg:
@@ -236,6 +315,7 @@ class Table:
         second = max(pool, key=lambda p: self.state.agent(p.id).urge, default=None)
         if (
             not force
+            and not self.state.side
             and second
             and self.state.agent(second.id).urge >= self.cfg.aside_min_urge - (1 if outside else 0)
             and self.rng.random() < self.cfg.aside_probability
@@ -245,7 +325,9 @@ class Table:
                 events.append(TurnEvent("spoke", aside))
 
         self.state.turns += 1
-        mean = sum(self.state.agent(p).urge for p in self.personas) / len(self.personas)
+        if self.state.side:  # no canto não tem garçom
+            return events
+        mean = sum(self.state.agent(p).urge for p in self.personas) / max(1, len(self.personas))
         last = self.state.log[-1] if self.state.log else None
         pending_question = bool(last and last.text.rstrip().endswith("?"))
         if not pending_question and (
@@ -253,6 +335,6 @@ class Table:
         ):
             w = await self.waiter()
             events.append(TurnEvent("waiter", w))
-            if w:  # fio novo: o núcleo é escolhido de novo
+            if w or self.state.bridge_uses:  # fio novo: o núcleo é escolhido de novo
                 self.core = None
         return events

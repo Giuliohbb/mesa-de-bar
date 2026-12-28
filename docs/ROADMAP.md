@@ -11,6 +11,8 @@
 - Transcrições de entrevistas e palestras da mesa moderna (uso pessoal, fora do git).
 - Medir se o RAG melhora fidelidade e especificidade no eval.
 
+Também em v0.2: extrair de biografias e entrevistas um metadado de estilo de conversa de cada persona (quanto cita outras pessoas, que casos conta, como faz piada, como discorda). Ver docs/CONVERSA.md.
+
 ## v0.3 Interface web
 - Backend FastAPI com streaming.
 - Visual do protótipo: mesa redonda vista de cima, avatares, chat em estilo de grupo, painel de pensamentos.

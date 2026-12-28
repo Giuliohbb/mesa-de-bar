@@ -25,11 +25,15 @@ This repo treats those failures as measurable problems and iterates against them
 2. **Pick.** Plain rules choose the speaker. Being mentioned raises your score, having just spoken lowers it.
 3. **Think, then speak.** The chosen agent reads what was actually said, decides where it honestly agrees or disagrees, picks a conversational move it has not used recently (concede and flip, counterexample, a real question, a story, needling someone else, changing its mind, a joke) and only then writes the line.
 4. **Check.** Cheap rule checks catch repetition, banned tics, opening with someone's name and leaks of the user's profile. A failing line is regenerated once.
-5. **Waiter.** Every few turns, or when the table goes quiet, a waiter agent summarizes the conversation and throws in a new topic if the current one is exhausted.
+5. **Waiter.** Every few turns, or when the table goes quiet, a silent waiter agent summarizes the conversation. When the topic is exhausted it suggests a neighboring one, and the table drifts there on its own, through a story or a "that reminds me", the way real conversations change subject.
 
 With many people at the table the talk gets cyclical, so by default only three agents form the core of each thread. The others pay a penalty to speak and mostly come in with short asides or when someone calls them. The core is picked again whenever the waiter opens a new thread.
 
 Each agent keeps a short memory of the points it already made and the angles it already used, so it is pushed toward new material.
+
+Personas also carry the people in their lives (to give examples the way people do, through a relative or a colleague), the topics that fire them up, the ones they dodge, and the contradictions between what they preach and how they lived.
+
+You can pull one or two personas aside with `/canto` for a one on one. Like a real conversation that shrinks to two people, it gets longer turns, fewer topics and more personal, and the rest of the table does not hear it. The listening step is close to the *Inner Thoughts* framework (Liu et al., CHI 2025). The observations of real conversations behind these features are in [docs/CONVERSA.md](docs/CONVERSA.md).
 
 ## Retrieval
 
@@ -71,7 +75,7 @@ pytest                             # offline tests with a fake model
 
 Your name and a short background about you go in `.env` (`MESA_USER_NAME`, `MESA_USER_PROFILE`), which is never committed. The eval scenarios use a fictional user.
 
-Inside the chat, type to speak, press enter for one more line, or use `/rolar 4`, `/dar munger`, `/pensamentos`, `/debug`, `/salvar`, `/uso`.
+Inside the chat, type to speak, press enter for one more line, or use `/rolar 4`, `/dar munger`, `/pensamentos`, `/canto feynman`, `/voltar`, `/chamar nietzsche`, `/tirar silvio`, `/mesa`, `/debug`, `/salvar`, `/uso`.
 
 ## Layout
 
@@ -81,7 +85,7 @@ personas/      one YAML per persona, grouped by table
 evals/         scenarios, rule metrics, LLM judge, runner, compare
 scripts/       corpus helpers (subtitles to text, build index)
 tests/         offline tests
-docs/          roadmap and corpus notes
+docs/          roadmap, corpus notes, field notes on real conversations, iteration log
 ```
 
 ## A note on the personas

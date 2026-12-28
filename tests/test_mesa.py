@@ -79,7 +79,7 @@ async def test_full_turn_runs_and_cleans_output():
     assert spoken, "alguém deveria ter falado"
     assert all(not m.text.startswith("Rafa") for m in spoken), "vocativo deveria ser removido"
     assert state.summary == "falaram de ambição"
-    assert any(m.speaker == "garcom" for m in state.log)
+    assert state.bridge == "E quem paga a conta hoje?"  # garçom não fala, só sugere a ponte
     first_speaker = spoken[0].speaker
     assert first_speaker == "munger"  # maior vontade no LLM falso
 
@@ -183,3 +183,35 @@ def test_style_hint_reaches_prompt():
     s = TableState(table="classica", topic="x")
     txt = prompts.speak_prompt(personas[0], s, {p.id: p for p in personas}, 10, [], style="curta e simples")
     assert "Registro desta fala: curta e simples" in txt
+
+
+
+async def test_canto_private_and_commands():
+    from mesa import prompts
+    personas = load_table("moderna")
+    extra = load_table("classica")
+    state = TableState(table="moderna", topic="trabalho")
+    table = Table(personas, state, FakeLLM(), DEFAULT, rng=random.Random(4), extra_personas=extra)
+
+    assert "canto" in table.command("/canto feynman")
+    table.user_says("Me fala mais do Brasil.")
+    events = await table.turn()
+    spoke = [e.message for e in events if e.kind == "spoke"]
+    assert spoke and spoke[0].speaker == "feynman" and spoke[0].meta["privado"] == ["feynman"]
+
+    pmap = table.everyone
+    assert "Me fala mais do Brasil" in prompts.transcript(state, pmap, 50, viewer="feynman")
+    assert "Me fala mais do Brasil" not in prompts.transcript(state, pmap, 50, viewer="jobs")
+    assert "Me fala mais do Brasil" not in prompts.transcript(state, pmap, 50, viewer="garcom")
+
+    table.command("/voltar")
+    assert state.side == []
+    assert "chegou" in table.command("/chamar nietzsche") and "nietzsche" in table.personas
+    assert "saiu" in table.command("/tirar silvio") and "silvio" not in table.personas
+    assert table.command("oi") is None
+
+
+def test_persona_fields_in_ficha():
+    p = next(x for x in load_table("classica") if x.id == "smith")
+    f = p.ficha()
+    assert "Gente da sua vida" in f and "Contradições" in f and "alfândega" in f

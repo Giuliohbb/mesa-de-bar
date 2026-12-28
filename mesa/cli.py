@@ -9,6 +9,11 @@ Comandos durante a conversa:
     /rolar N         deixa a mesa rolar N falas
     /dar ID          dá a palavra a alguém (ex. /dar munger)
     /pensamentos     mostra vontade, pensamento e agenda de cada um
+    /canto ID [ID2]  puxa uma ou duas pessoas pra conversar a sós (ex. /canto feynman)
+    /voltar          volta do canto pra mesa
+    /tirar ID        tira alguém da mesa
+    /chamar ID       chama alguém, inclusive de outra mesa (ex. /chamar nietzsche)
+    /mesa            mostra quem está na mesa
     /debug           liga ou desliga a leitura, reação e jogada de cada fala
     /salvar [arq]    salva a conversa em JSON
     /uso             mostra tokens gastos
@@ -42,9 +47,12 @@ def show(table: Table, m: Message, debug: bool) -> None:
         console.print(Text(f"{table.state.user_name}: ", style="bold yellow") + Text(m.text))
         return
     if m.speaker == WAITER_ID:
-        console.print(Text("Garçom: ", style="bold white on grey23") + Text(m.text, style="italic"))
+        if m.kind == "evento":
+            console.print(Text(f"  ({m.text})", style="dim italic"))
+        else:
+            console.print(Text("Garçom: ", style="bold white on grey23") + Text(m.text, style="italic"))
         return
-    p = table.personas[m.speaker]
+    p = table.everyone[m.speaker]
     tag = " (aparte)" if m.kind == "aparte" else ""
     console.print(Text(f"{p.nome}{tag}: ", style=f"bold {p.cor}") + Text(m.text))
     if debug and m.meta:
@@ -63,7 +71,7 @@ async def run_turns(table: Table, n: int, debug: bool, force: str | None = None)
 
 
 def thoughts(table: Table) -> None:
-    for p in table.personas.values():
+    for p in table.active.values():
         ag = table.state.agent(p.id)
         console.print(Text(f"{p.nome} ", style=f"bold {p.cor}") + Text(f"vontade {ag.urge}/10", style="dim"))
         if ag.thought:
@@ -85,7 +93,8 @@ async def main_async(args: argparse.Namespace) -> None:
     if args.perfil:
         state.user_profile = args.perfil
     llm = make_llm(args.provedor)
-    table = Table(personas, state, llm, cfg, Retriever(use_embeddings=not args.sem_embeddings))
+    extra = [p for t in list_tables() if t != args.mesa for p in load_table(t)]
+    table = Table(personas, state, llm, cfg, Retriever(use_embeddings=not args.sem_embeddings), extra_personas=extra)
     debug = args.debug
 
     console.print(f"[bold]Mesa {args.mesa}[/bold] · tema: {state.topic}")
@@ -102,7 +111,7 @@ async def main_async(args: argparse.Namespace) -> None:
             if line in ("/sair", "/q"):
                 break
             if line == "":
-                await run_turns(table, 1, debug)
+                await run_turns(table, 1, debug)  # no canto a dois, enter vazio faz a pessoa continuar falando
             elif line.startswith("/rolar"):
                 parts = line.split()
                 await run_turns(table, int(parts[1]) if len(parts) > 1 else 4, debug)
@@ -112,6 +121,11 @@ async def main_async(args: argparse.Namespace) -> None:
                     console.print(f"[red]Ids: {', '.join(table.personas)}[/red]")
                 else:
                     await run_turns(table, 1, debug, force=pid)
+            elif line == "/mesa":
+                where = f" (no canto com {', '.join(table.state.side)})" if table.state.side else ""
+                console.print(", ".join(f"{p.nome} [{p.id}]" for p in table.personas.values()) + where)
+            elif (feedback := table.command(line)) is not None:
+                console.print(f"[dim]{feedback}[/dim]")
             elif line == "/pensamentos":
                 thoughts(table)
             elif line == "/debug":
@@ -129,7 +143,7 @@ async def main_async(args: argparse.Namespace) -> None:
                 console.print(__doc__)
             else:
                 table.user_says(line)
-                await run_turns(table, 3, debug)
+                await run_turns(table, len(table.state.side) or 3, debug)
         except Exception as e:  # mantém a conversa viva se uma chamada falhar
             console.print(f"[red]Erro: {e}[/red]")
 

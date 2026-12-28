@@ -32,7 +32,9 @@ class Config:
     silence_bonus_after: int = 6
     core_size: int = 3  # quantos ficam no centro da conversa (0 = todos iguais)
     periphery_penalty: float = 3.0  # quem está fora do núcleo só entra com vontade alta ou se for chamado
-    style_hints: bool = True  # sorteia um registro de fala por turno pra quebrar o texto polido  # falas de outros desde a última vez que o agente falou
+    style_hints: bool = True
+    waiter_speaks: bool = False  # False: o garçom só resume e sugere uma ponte; quem muda de assunto é a própria mesa
+    bridge_uses: int = 2  # por quantas falas a ponte sugerida fica disponível  # sorteia um registro de fala por turno pra quebrar o texto polido  # falas de outros desde a última vez que o agente falou
     aside_probability: float = 0.5
     repetition_threshold: float = 0.34  # Jaccard acima disso força refazer a fala
     rag_k: int = 3  # trechos do corpus por fala (0 desliga)

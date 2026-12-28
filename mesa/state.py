@@ -48,6 +48,9 @@ class TableState:
     summary: str = ""
     thread: str = ""
     turns: int = 0
+    side: list[str] = field(default_factory=list)  # quem está no canto com o usuário (vazio = mesa toda)
+    bridge: str = ""  # assunto vizinho pra onde a conversa pode escorregar
+    bridge_uses: int = 0
 
     @classmethod
     def from_env(cls, table: str, topic: str) -> "TableState":

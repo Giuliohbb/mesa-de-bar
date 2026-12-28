@@ -15,13 +15,24 @@ def speaker_name(state: TableState, personas: dict[str, Persona], pid: str) -> s
         return state.user_name
     if pid == WAITER_ID:
         return "Garçom"
-    return personas[pid].nome
+    return personas[pid].nome if pid in personas else pid
 
 
-def transcript(state: TableState, personas: dict[str, Persona], window: int) -> str:
+def heard_by(m, viewer: str | None) -> bool:
+    """Conversa de canto só é ouvida por quem estava no canto."""
+    private = m.meta.get("privado")
+    return viewer is None or not private or viewer in private
+
+
+def transcript(state: TableState, personas: dict[str, Persona], window: int, viewer: str | None = None) -> str:
     lines = []
-    for m in state.log[-window:]:
+    visible = [m for m in state.log if heard_by(m, viewer)]
+    for m in visible[-window:]:
+        if m.kind == "evento":
+            lines.append(f"({m.text})")
+            continue
         tag = " (aparte)" if m.kind == "aparte" else ""
+        tag += " (no canto)" if m.meta.get("privado") and viewer is None else ""
         lines.append(f"{speaker_name(state, personas, m.speaker)}{tag}: {m.text}")
     return "\n".join(lines) or "(ninguém falou ainda)"
 
@@ -56,21 +67,31 @@ def table_situation(state: TableState, persona: Persona | None = None) -> str:
                 "diretamente o assunto."
                 + (" (A pergunta dele ainda não teve resposta direta? Então responda.)" if question and len(after) == 1 else "")
             )
+    if state.bridge and state.bridge_uses > 0 and not (last and last.text.rstrip().endswith("?")):
+        notes.append(f"O assunto atual já deu o que tinha que dar. Se fizer sentido, deixe a conversa escorregar pra "
+                     f"\"{state.bridge}\" por associação com algo que foi dito, com um caso ou um \"isso me lembra\". "
+                     "Nunca anuncie que está mudando de assunto.")
     agent_msgs = [m for m in log if m.speaker not in (USER_ID, WAITER_ID)][-3:]
     if sum(m.text.rstrip().endswith("?") for m in agent_msgs) >= 2:
         notes.append("As últimas falas terminaram em pergunta. A sua NÃO deve terminar com pergunta.")
     return "\n".join(f"- {n}" for n in notes)
 
 
-def _base(p: Persona, state: TableState, personas: dict[str, Persona], window: int, snippets: list[str]) -> str:
+def setting(p: Persona, state: TableState, personas: dict[str, Persona]) -> str:
+    if state.side:
+        others = [personas[x].nome for x in state.side if x != p.id and x in personas]
+        with_ = (", ".join(others) + " e o " + state.user_name) if others else f"o {state.user_name}"
+        return (f"Você é {p.nome}. Você e {with_} saíram um pouco da mesa do bar pra conversar num canto, só vocês. "
+                f"A conversa da mesa era sobre: {state.topic}.")
     others = ", ".join(x.nome for x in personas.values() if x.id != p.id)
+    return (f"Você é {p.nome}, sentado numa mesa de bar, à noite, com {others} e o {state.user_name}. "
+            f"O tema da noite é: {state.topic}.")
+
+
+def _base(p: Persona, state: TableState, personas: dict[str, Persona], window: int, snippets: list[str]) -> str:
     ag = state.agent(p.id)
     points = "\n".join(f"- {x}" for x in ag.points[-6:]) or "- (nada ainda)"
-    parts = [
-        f"Você é {p.nome}, sentado numa mesa de bar, à noite, com {others} e o {state.user_name}. "
-        f"O tema da noite é: {state.topic}.",
-        f"Sua ficha:\n{p.ficha()}",
-    ]
+    parts = [setting(p, state, personas), f"Sua ficha:\n{p.ficha()}"]
     if snippets:
         parts.append(
             "Trechos reais seus (livros, entrevistas, falas) que têm a ver com o assunto. Use para soar como você "
@@ -82,7 +103,7 @@ def _base(p: Persona, state: TableState, personas: dict[str, Persona], window: i
     parts.append(f"Sua agenda até agora: {ag.agenda or '(ainda não definida)'}")
     if state.thread:
         parts.append(f"Fio atual da conversa: {state.thread}")
-    parts.append(f"As últimas falas:\n{transcript(state, personas, window)}")
+    parts.append(f"As últimas falas que você ouviu:\n{transcript(state, personas, window, viewer=p.id)}")
     if state.user_profile.strip():
         parts.append(
             f"Contexto de fundo sobre o {state.user_name}, só para você não dizer nada que contradiga quem ele é: "
@@ -102,7 +123,9 @@ respondem umas às outras, concordam, discordam, contam um caso. Pense no que vo
 
 Decida:
 - vontade (0 a 10): alta se te citaram, chamaram ou atacaram, se alguém disse algo que contradiz frontalmente
-  o que você pensa, ou se você tem algo NOVO e forte a acrescentar. Baixa se você acabou de falar, se só
+  o que você pensa, se a conversa tocou num dos assuntos que te fazem entrar com tudo, ou se o assunto lembra algo
+  que você viveu ou alguém que você conhece. Também alta se você tem algo NOVO e forte a acrescentar.
+  Se tocou num assunto que você desvia, fique quieto ou entre só pra desviar. Baixa se você acabou de falar, se só
   repetiria o que já disse, ou se o assunto não te toca. Em mesa de bar a maioria fica quieta a maior parte do tempo.
 - pensamento: uma frase curta em primeira pessoa com o que você diria sobre o fio atual, de preferência
   concordando ou discordando de algo específico que alguém disse.
@@ -124,7 +147,13 @@ def speak_prompt(
 ) -> str:
     ag = state.agent(p.id)
     recent_moves = ", ".join(ag.moves[-3:]) or "nenhuma ainda"
-    length = "É um aparte: uma única frase curta." if aside else "De 1 a 3 frases curtas."
+    if aside:
+        length = "É um aparte: uma única frase curta."
+    elif state.side:
+        length = ("Vocês estão a dois no canto, então aqui dá pra desenvolver: de 2 a 5 frases, até 90 palavras, "
+                  "mas sem virar palestra.")
+    else:
+        length = "De 1 a 3 frases curtas."
     return f"""{_base(p, state, personas, window, snippets)}
 
 {('Momento da conversa:' + chr(10) + table_situation(state, p) + chr(10)) if table_situation(state, p) else ''}{('Registro desta fala: ' + style + chr(10)) if style else ''}
@@ -149,12 +178,15 @@ Passo 4, fala.
 Regras da fala:
 - Varie o formato: nem toda fala é réplica + exemplo + pergunta. Às vezes é só uma reação curta, uma concessão,
   uma piada ou um caso sem moral no fim.
-- Português do Brasil de conversa de bar, no seu jeito de falar. {length} Varie o tamanho: em bar muita fala tem
-  de 5 a 15 palavras, e nenhuma passa de 40.
+- Português do Brasil de conversa de bar, no seu jeito de falar. {length}{'' if state.side else ' Varie o tamanho: em bar muita fala tem de 5 a 15 palavras, e nenhuma passa de 40.'}
+- Quando for dar um exemplo, tire da sua vida antes de tirar da sua obra: algo do seu trabalho, do seu dia a dia,
+  ou de alguém que você conhece (um parente, um amigo, um colega, um rival), contado como caso. É assim que gente de
+  verdade argumenta numa mesa.
+- Pense em quem está ouvindo. A mesma opinião muda conforme a pessoa: o que vale pra um disciplinado não vale pra um
+  desorganizado. Se alguém trouxer um "depende de quem" que faz sentido, pode concordar na hora e ajustar o que disse.{CANTO if state.side else ''}
 - Nem toda fala precisa ser espirituosa ou fechar com uma tirada. Às vezes só concorde, pergunte algo simples,
   conte um fato ou discorde sem floreio. Falas polidas demais soam como texto escrito.
-- A mesa é uma roda de amigos, não uma entrevista com o {state.user_name}. Se a última fala foi de outra pessoa
-  da mesa, responda a ela. Discuta com os outros, provoque, concorde com eles.
+- {'Aqui no canto é uma conversa entre vocês, então fale com quem está com você, de igual pra igual.' if state.side else f'A mesa é uma roda de amigos, não uma entrevista com o {state.user_name}. Se a última fala foi de outra pessoa da mesa, responda a ela. Discuta com os outros, provoque, concorde com eles.'}
 - Proibido: repetir sua tese principal com outras palavras, reciclar pontos que você já defendeu, propor
   "testes" ou exercícios, dar conselho de autoajuda, começar a fala com o nome de alguém, citar livros ou usar
   jargão, comentar que é de outra época.
@@ -170,6 +202,12 @@ Responda só com JSON, preenchendo os campos nesta ordem: {{"leitura": "passo 1,
 até 12 palavras", "angulo": "ângulo usado, ou novo"}}"""
 
 
+CANTO = """
+- Conversa no canto é diferente da mesa: fiquem em um ou dois assuntos e aprofundem. Exponha sua visão por inteiro,
+  com o porquê. Conte mais da sua vida (trabalho, gente próxima, o que te preocupa) e pergunte da vida do outro
+  quando fizer sentido. Pode ser mais pessoal do que seria na frente de todo mundo."""
+
+
 def waiter_prompt(state: TableState, personas: dict[str, Persona], window: int) -> str:
     names = ", ".join(p.nome for p in personas.values())
     summary = f"Resumo anterior:\n{state.summary}\n\n" if state.summary else ""
@@ -177,7 +215,7 @@ def waiter_prompt(state: TableState, personas: dict[str, Persona], window: int) 
 Tema da noite: {state.topic}.
 
 {summary}Últimas falas:
-{transcript(state, personas, window)}
+{transcript(state, personas, window, viewer=WAITER_ID)}
 
 Faça quatro coisas:
 1. Atualize o resumo da conversa em até 5 frases simples: quais fios já foram discutidos e quem defendeu o quê.
@@ -187,5 +225,7 @@ Faça quatro coisas:
    pergunta solta. Nada de resumir o debate, costurar os temas, dar lição de moral ou falar da vida pessoal de
    ninguém da mesa. Se não esgotou, deixe vazio.
 4. Diga em uma frase simples qual é o fio da conversa agora.
+5. Diga um assunto vizinho pra onde a conversa poderia escorregar naturalmente, por associação com algo que já foi
+   dito (como de economia pra política, de política pra cabeça das pessoas, de trabalho pra ambição pessoal).
 
-Responda só com JSON: {{"resumo": "", "esgotado": false, "provocacao": "", "fio": ""}}"""
+Responda só com JSON: {{"resumo": "", "esgotado": false, "provocacao": "", "fio": "", "ponte": ""}}"""

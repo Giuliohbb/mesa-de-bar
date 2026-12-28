@@ -12,6 +12,7 @@ from mesa.state import USER_ID, WAITER_ID, TableState
 
 def rule_metrics(state: TableState, personas: list[Persona], repetition_threshold: float = 0.34) -> dict:
     agent_msgs = [m for m in state.log if m.speaker not in (USER_ID, WAITER_ID)]
+    canto = [m for m in agent_msgs if m.meta.get("privado")]
     n = len(agent_msgs) or 1
     voc = checks.vocative_pattern([p.nome for p in personas] + [state.user_name])
 
@@ -47,6 +48,7 @@ def rule_metrics(state: TableState, personas: list[Persona], repetition_threshol
         "distribuicao_turnos": dict(count),
         "equilibrio_turnos": round(entropy, 3),
         "top3_participacao": round(sum(c for _, c in count.most_common(3)) / n, 3),
+        "palavras_canto": round(sum(len(m.text.split()) for m in canto) / len(canto), 1) if canto else 0,
         "palavras_por_fala": round(sum(len(m.text.split()) for m in agent_msgs) / n, 1),
         "palavras_max": max((len(m.text.split()) for m in agent_msgs), default=0),
         "perguntas_taxa": round(sum(m.text.rstrip().endswith("?") for m in agent_msgs) / n, 3),

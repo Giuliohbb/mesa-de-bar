@@ -25,6 +25,9 @@ Quando rodar sozinho (por exemplo, à noite):
 - Pare depois de no máximo 6 iterações ou se o gasto passar do limite combinado com o usuário.
 - No fim, abra um PR com o resumo das iterações e o relatório final. Não faça merge.
 
+## Referência de comportamento humano
+`docs/CONVERSA.md` reúne observações de conversas reais e o que cada uma virou no código. Antes de mudar como os agentes conversam, leia esse arquivo, e quando uma observação nova virar feature, registre lá.
+
 ## Problemas conhecidos (vindos dos testes manuais)
 - Personas encaixam a ideia mais famosa em qualquer assunto.
 - Todos respondem ao usuário e não conversam entre si.

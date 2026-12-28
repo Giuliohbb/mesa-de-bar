@@ -23,11 +23,15 @@ Este repo trata essas falhas como problemas mensuráveis e itera em cima delas.
 2. **Escolher.** Regras simples decidem quem fala. Ser citado aumenta a pontuação, ter acabado de falar diminui.
 3. **Pensar, depois falar.** O agente escolhido lê o que foi dito de fato, decide onde concorda ou discorda honestamente, escolhe uma jogada que não usou há pouco (conceder e virar o argumento, contraexemplo, pergunta de verdade, um caso, provocar outro da mesa, mudar de ideia, piada) e só então escreve a fala.
 4. **Checar.** Checagens baratas, por regra, pegam repetição, muletas proibidas, fala que começa com o nome de alguém e vazamento do perfil do usuário. A fala que falha é refeita uma vez.
-5. **Garçom.** A cada alguns turnos, ou quando a mesa esfria, um agente garçom resume a conversa e puxa um assunto novo se o atual se esgotou.
+5. **Garçom.** A cada alguns turnos, ou quando a mesa esfria, um agente garçom silencioso resume a conversa. Quando o assunto se esgota, ele sugere um assunto vizinho, e a própria mesa escorrega pra ele, com um caso ou um "isso me lembra", do jeito que as conversas de verdade mudam de assunto.
 
 Com muita gente na mesa a conversa fica cíclica, então por padrão só três agentes formam o núcleo de cada assunto. Os outros pagam uma penalidade pra falar e entram principalmente com apartes curtos ou quando alguém os chama. O núcleo é escolhido de novo sempre que o garçom abre um assunto novo.
 
 Cada agente guarda uma memória curta dos pontos que já defendeu e dos ângulos que já usou, o que empurra ele pra material novo.
+
+As personas também carregam as pessoas da vida delas (pra dar exemplo do jeito que a gente dá, por um parente ou um colega), os assuntos que as fazem entrar com tudo, os que elas desviam e as contradições entre o que pregavam e como viveram.
+
+Dá pra puxar uma ou duas personas pro canto com `/canto`, numa conversa a sós. Como numa conversa real que encolhe pra duas pessoas, as falas ficam mais longas, os assuntos são menos e mais pessoais, e o resto da mesa não ouve. A etapa de escuta é parecida com o framework *Inner Thoughts* (Liu et al., CHI 2025). As observações de conversas reais por trás dessas features estão em [docs/CONVERSA.md](docs/CONVERSA.md).
 
 ## Recuperação de trechos
 
@@ -69,7 +73,7 @@ O `--provedor auto` (padrão) usa o primeiro disponível.
 
 Seu nome e uma frase sobre você vão no `.env` (`MESA_USER_NAME`, `MESA_USER_PROFILE`), que nunca vai pro git. Os cenários de avaliação usam um usuário fictício.
 
-Dentro do chat, digite pra falar, aperte Enter pra mais uma fala, ou use `/rolar 4`, `/dar munger`, `/pensamentos`, `/debug`, `/salvar`, `/uso`.
+Dentro do chat, digite pra falar, aperte Enter pra mais uma fala, ou use `/rolar 4`, `/dar munger`, `/pensamentos`, `/canto feynman`, `/voltar`, `/chamar nietzsche`, `/tirar silvio`, `/mesa`, `/debug`, `/salvar`, `/uso`.
 
 ## Estrutura
 
@@ -79,7 +83,7 @@ personas/      um YAML por persona, separados por mesa
 evals/         cenários, métricas por regra, juiz, execução, comparação
 scripts/       utilitários do corpus (legenda pra texto, montar índice)
 tests/         testes offline
-docs/          roadmap, notas do corpus e log de iterações
+docs/          roadmap, notas do corpus, notas de campo sobre conversas reais e log de iterações
 ```
 
 ## Sobre as personas

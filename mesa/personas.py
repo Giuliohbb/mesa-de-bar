@@ -25,6 +25,10 @@ class Persona:
     adversarios: str = ""
     apelidos: list[str] = field(default_factory=list)
     cor: str = "#888888"
+    circulo: list[str] = field(default_factory=list)  # gente da vida da pessoa, pra exemplos concretos
+    temas_quentes: list[str] = field(default_factory=list)  # assuntos que fazem a pessoa entrar com tudo
+    temas_evita: list[str] = field(default_factory=list)  # assuntos que ela desvia ou responde seco
+    contradicoes: list[str] = field(default_factory=list)  # o que ela diz contra o que ela vive
 
     @property
     def mention_re(self) -> re.Pattern[str]:
@@ -40,8 +44,17 @@ class Persona:
         ]
         if self.casos:
             parts.append("Casos e histórias que conta:\n" + "\n".join(f"- {c}" for c in self.casos))
+        if self.circulo:
+            parts.append("Gente da sua vida, que você cita quando quer dar um exemplo:\n" + "\n".join(f"- {c}" for c in self.circulo))
         if self.adversarios:
             parts.append(f"Com quem implica: {self.adversarios}")
+        if self.temas_quentes:
+            parts.append("Assuntos que te fazem entrar com tudo: " + "; ".join(self.temas_quentes))
+        if self.temas_evita:
+            parts.append("Assuntos que você desvia ou responde seco: " + "; ".join(self.temas_evita))
+        if self.contradicoes:
+            parts.append("Contradições entre o que você diz e o que você viveu, que os outros podem jogar na sua cara "
+                         "(você nem sempre admite): " + "; ".join(self.contradicoes))
         return "\n\n".join(parts)
 
 

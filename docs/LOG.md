@@ -58,3 +58,12 @@ Mudança: núcleo de 3 por fio (os outros pagam penalidade e entram com aparte o
 entra no núcleo; o núcleo é refeito quando o garçom abre fio novo), registro de fala sorteado por turno (curta e
 simples, pensando em voz alta, concessão), quem fala depois de uma pergunta tem que responder, garçom não interrompe
 pergunta pendente, opções --pessoas e --nucleo, cenário trio, métrica top3_participacao. A avaliar.
+
+## 2026-12-28 · notas de campo viram features (sem rodada de eval ainda)
+Observações de conversas reais (docs/CONVERSA.md): exemplos saem da vida de quem fala; a dois a conversa aprofunda;
+assunto muda por associação; opinião depende de quem ouve; entrelinhas; evitar assunto não faz sentido aqui.
+
+Mudança: fichas com círculo de pessoas, temas quentes, temas evitados e contradições; regra de exemplo da vida antes
+da obra e de pensar em quem ouve; garçom silencioso por padrão, sugerindo uma ponte que a mesa usa nas 2 falas
+seguintes; /canto com falas de até 90 palavras e conversa privada; /voltar, /tirar, /chamar (inclusive de outra mesa);
+cenário canto; métrica palavras_canto. A avaliar com ambicao, trio e canto.

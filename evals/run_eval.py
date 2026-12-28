@@ -62,7 +62,9 @@ async def run_scenario(sc: dict, llm, cfg, use_judge: bool, seed: int) -> dict:
     script = {int(k): v for k, v in (sc.get("usuario") or {}).items()}
     for t in range(sc.get("turnos", 12)):
         if t in script:
-            table.user_says(script[t])
+            for line in [script[t]] if isinstance(script[t], str) else script[t]:
+                if table.command(line) is None:
+                    table.user_says(line)
         await table.turn()
 
     result = {"cenario": sc["_file"], "metricas": rule_metrics(state, personas, cfg.repetition_threshold)}

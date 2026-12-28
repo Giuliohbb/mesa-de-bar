@@ -1,0 +1,13 @@
+nome: canto
+mesa: moderna
+tema: trabalho, dinheiro e o que a gente quer da vida
+turnos: 12
+usuario:
+  0: Vocês acham que vale mais a pena comprar casa ou investir e morar de aluguel?
+  5:
+    - /canto munger
+    - Agora só entre nós dois. Como você decidiria isso no meu lugar, começando do zero?
+  8: E se a pessoa for desorganizada com dinheiro, muda alguma coisa?
+  10:
+    - /voltar
+    - Voltei. Perdi alguma coisa?
