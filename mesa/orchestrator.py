@@ -203,9 +203,22 @@ class Table:
                 last_name = self.everyone[last.speaker].nome.split()[-1].lower()
                 if last_name in ag.target.lower():
                     s += 2
+            if self._answering_group_question():
+                lu = max(i for i, m in enumerate(log) if m.speaker == USER_ID)
+                if any(m.speaker == p.id for m in log[lu + 1 :]):
+                    s -= 4  # já respondeu, deixa os outros responderem
             s += self.rng.random() * 2
             scored.append((p, s))
         return sorted(scored, key=lambda x: x[1], reverse=True)
+
+    def _answering_group_question(self) -> bool:
+        """True enquanto a mesa ainda está respondendo uma pergunta que o usuário fez pra todos."""
+        log = self.state.log
+        last_user = max((i for i, m in enumerate(log) if m.speaker == USER_ID), default=None)
+        if last_user is None or not prompts.is_group_question(log[last_user].text):
+            return False
+        after = [m for m in log[last_user + 1 :] if m.speaker not in (USER_ID, WAITER_ID)]
+        return len(after) < 3
 
     def _turns_silent(self, pid: str) -> int:
         agent_msgs = [m.speaker for m in self.state.log if m.speaker not in (USER_ID, WAITER_ID)]
@@ -216,7 +229,7 @@ class Table:
 
     STYLES = [
         ("", 5),
-        ("curta e simples, até 12 palavras, sem metáfora e sem tirada", 3),
+        ("direta: só a sua opinião e o porquê, sem caso, sem metáfora e sem piada", 3),
         ("pensando em voz alta: pode hesitar, se corrigir no meio ou deixar a ideia meio solta", 2),
         ("dê razão a alguém em algo específico antes de qualquer porém, ou sem porém nenhum", 2),
     ]
@@ -318,6 +331,7 @@ class Table:
             and not self.state.side
             and second
             and self.state.agent(second.id).urge >= self.cfg.aside_min_urge - (1 if outside else 0)
+            and not self._answering_group_question()
             and self.rng.random() < self.cfg.aside_probability
         ):
             aside = await self.speak(second, aside=True)

@@ -87,7 +87,7 @@ def report(results: list[dict], usage, out: Path) -> str:
         lines += [f"| personas caladas | {', '.join(m['personas_caladas']) or 'nenhuma'} |"]
         lines += [f"| turnos por persona | {m['distribuicao_turnos']} |", ""]
         if j and "erro" not in j:
-            notas = {k: j.get(k) for k in ("fio", "roda_de_amigos", "especificidade", "naturalidade", "simplicidade", "variedade")}
+            notas = {k: j.get(k) for k in ("fio", "roda_de_amigos", "especificidade", "naturalidade", "simplicidade", "variedade", "responde_usuario", "substancia")}
             lines += ["**Juiz:** " + ", ".join(f"{k} {v}" for k, v in notas.items()), ""]
             if j.get("fidelidade"):
                 lines += ["**Fidelidade:** " + ", ".join(f"{k} {v}" for k, v in j["fidelidade"].items()), ""]

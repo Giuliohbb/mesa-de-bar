@@ -34,3 +34,4 @@ Quando rodar sozinho (por exemplo, à noite):
 - Repetição de frases e muletas ("não vivi pra ver", começar com o nome de alguém, propor "testes").
 - Uso de detalhes do perfil do usuário sem contexto.
 - Referências eruditas que deixam o leigo boiando.
+- Corrigir um problema costuma criar o oposto (falas longas demais viraram tiradas de uma linha). Toda mudança roda também o cenário `pergunta_aberta`.

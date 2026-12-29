@@ -35,7 +35,7 @@ class Config:
     style_hints: bool = True
     waiter_speaks: bool = False  # False: o garçom só resume e sugere uma ponte; quem muda de assunto é a própria mesa
     bridge_uses: int = 2  # por quantas falas a ponte sugerida fica disponível  # sorteia um registro de fala por turno pra quebrar o texto polido  # falas de outros desde a última vez que o agente falou
-    aside_probability: float = 0.5
+    aside_probability: float = 0.3
     repetition_threshold: float = 0.34  # Jaccard acima disso força refazer a fala
     rag_k: int = 3  # trechos do corpus por fala (0 desliga)
 

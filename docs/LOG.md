@@ -67,3 +67,15 @@ Mudança: fichas com círculo de pessoas, temas quentes, temas evitados e contra
 da obra e de pensar em quem ouve; garçom silencioso por padrão, sugerindo uma ponte que a mesa usa nas 2 falas
 seguintes; /canto com falas de até 90 palavras e conversa privada; /voltar, /tirar, /chamar (inclusive de outra mesa);
 cenário canto; métrica palavras_canto. A avaliar com ambicao, trio e canto.
+
+## 2026-12-28 · teste manual: pergunta pra mesa vira troca de tiradas
+Teste manual na mesa moderna com perguntas abertas do usuário pra mesa toda. Resultado ruim: ninguém respondeu de
+verdade às perguntas, as falas viraram tiradas de uma linha, casos soltos e comentários sobre detalhes da fala
+anterior (o sofá de um, a esposa de outro). Leitura: as correções anteriores (falas curtas, nem sempre polidas,
+responder a quem falou por último, exemplo da vida) somadas empurraram pra banter de sitcom. Os cenários do eval
+tinham o usuário afirmando coisas, nunca perguntando pra mesa toda, por isso o eval não pegou.
+
+Mudança: pergunta pra mesa toda (detectada por regra) faz os próximos 3 responderem a ele, cada um uma vez, sem
+aparte; toda fala precisa ter uma opinião com porquê, caso e piada só como tempero; proibido comentar detalhe da fala
+anterior só pra fazer graça; tamanho de 1 a 4 frases, até 60 palavras; registro "curta" virou "direta"; aparte
+menos frequente. Juiz ganhou responde_usuario e substancia. Cenário novo pergunta_aberta. A avaliar.

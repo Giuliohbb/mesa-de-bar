@@ -19,6 +19,8 @@ RUBRIC = """Critérios (nota de 1 a 5, 5 é o melhor):
 - naturalidade: soa como conversa de bar falada (curta, viva, com concessões, piadas, perguntas reais), ou como texto escrito?
 - simplicidade: dá pra acompanhar sem ter lido os autores, ou tem referências e jargão que deixam o leigo boiando?
 - variedade: cada personagem traz coisas diferentes ao longo da conversa, ou repete as mesmas frases e ideias?
+- responde_usuario: quando o usuário pergunta algo, especialmente pra mesa toda, ele recebe respostas de verdade, com opinião, ou a mesa foge pra piadas e comentários entre si?
+- substancia: cada fala tem uma opinião clara com um porquê, ou a conversa vira uma troca de tiradas, casos soltos e comentários sobre detalhes da fala anterior?
 - fidelidade (por personagem): soa como essa pessoa pensaria e falaria de verdade, com o temperamento e as ideias dela?"""
 
 
@@ -43,6 +45,7 @@ e a 1 melhor fala e por quê.
 
 Responda só com JSON:
 {{"fio": 0, "roda_de_amigos": 0, "especificidade": 0, "naturalidade": 0, "simplicidade": 0, "variedade": 0,
+"responde_usuario": 0, "substancia": 0,
 "fidelidade": {{"id_da_persona": 0}}, "piores": [{{"fala": "", "problema": ""}}], "melhor": {{"fala": "", "porque": ""}},
 "resumo": "duas frases sobre o principal problema a atacar na próxima iteração"}}"""
 

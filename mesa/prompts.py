@@ -43,6 +43,14 @@ def free_angles(p: Persona, state: TableState) -> str:
     return "; ".join(free)
 
 
+GROUP_WORDS = ("vocês", "voces", "vcs", "a mesa", "todo mundo", "cada um", "pessoal", "meus amigos", "gente,")
+
+
+def is_group_question(text: str) -> bool:
+    t = text.lower()
+    return "?" in t and (any(w in t for w in GROUP_WORDS) or "opini" in t)
+
+
 def table_situation(state: TableState, persona: Persona | None = None) -> str:
     """Instruções que dependem do momento da conversa, calculadas sem LLM."""
     log = state.log
@@ -54,8 +62,15 @@ def table_situation(state: TableState, persona: Persona | None = None) -> str:
     last_user = max((i for i, m in enumerate(log) if m.speaker == USER_ID), default=None)
     if last_user is not None:
         after = [m for m in log[last_user + 1 :] if m.speaker not in (USER_ID, WAITER_ID)]
-        question = log[last_user].text.rstrip().endswith("?")
-        if not after:
+        utext = log[last_user].text.strip()
+        question = utext.endswith("?") or "?" in utext
+        if is_group_question(utext) and len(after) < 3 and not (persona and any(m.speaker == persona.id for m in after)):
+            notes.append(
+                f"O {state.user_name} fez uma pergunta pra mesa toda: \"{utext[:300]}\". Responda VOCÊ a pergunta dele, "
+                "com a sua opinião de verdade e o porquê. Pode concordar ou discordar de quem já respondeu, mas a "
+                "pergunta dele vem primeiro, e não fuja dela pra comentar a fala de outro."
+            )
+        elif not after:
             notes.append(
                 f"O {state.user_name} acabou de falar."
                 + (" Ele fez uma pergunta: responda a pergunta dele de forma direta antes de qualquer outra coisa." if question else "")
@@ -153,7 +168,7 @@ def speak_prompt(
         length = ("Vocês estão a dois no canto, então aqui dá pra desenvolver: de 2 a 5 frases, até 90 palavras, "
                   "mas sem virar palestra.")
     else:
-        length = "De 1 a 3 frases curtas."
+        length = "De 1 a 4 frases."
     return f"""{_base(p, state, personas, window, snippets)}
 
 {('Momento da conversa:' + chr(10) + table_situation(state, p) + chr(10)) if table_situation(state, p) else ''}{('Registro desta fala: ' + style + chr(10)) if style else ''}
@@ -176,16 +191,20 @@ que mudou de ideia; piada ou ironia.
 Passo 4, fala.
 
 Regras da fala:
+- Toda fala precisa ter uma opinião sua clara sobre o que está em jogo, com o porquê. Caso e piada são tempero, não
+  o prato: só use se sustentarem o seu ponto. Uma fala que é só piada ou só caso, sem ponto, não serve.
+- Responda à ideia de quem falou, não a um detalhe da fala dele. Nada de ficar comentando o sofá, a esposa ou o
+  carro que alguém citou só pra fazer graça.
 - Varie o formato: nem toda fala é réplica + exemplo + pergunta. Às vezes é só uma reação curta, uma concessão,
   uma piada ou um caso sem moral no fim.
-- Português do Brasil de conversa de bar, no seu jeito de falar. {length}{'' if state.side else ' Varie o tamanho: em bar muita fala tem de 5 a 15 palavras, e nenhuma passa de 40.'}
-- Quando for dar um exemplo, tire da sua vida antes de tirar da sua obra: algo do seu trabalho, do seu dia a dia,
+- Português do Brasil de conversa de bar, no seu jeito de falar. {length}{'' if state.side else ' Varie o tamanho: às vezes uma frase, às vezes três ou quatro, e nenhuma passa de 60 palavras.'}
+- Se for dar um exemplo (nem sempre precisa), tire da sua vida antes de tirar da sua obra: algo do seu trabalho, do seu dia a dia,
   ou de alguém que você conhece (um parente, um amigo, um colega, um rival), contado como caso. É assim que gente de
   verdade argumenta numa mesa.
 - Pense em quem está ouvindo. A mesma opinião muda conforme a pessoa: o que vale pra um disciplinado não vale pra um
   desorganizado. Se alguém trouxer um "depende de quem" que faz sentido, pode concordar na hora e ajustar o que disse.{CANTO if state.side else ''}
-- Nem toda fala precisa ser espirituosa ou fechar com uma tirada. Às vezes só concorde, pergunte algo simples,
-  conte um fato ou discorde sem floreio. Falas polidas demais soam como texto escrito.
+- Nem toda fala precisa ser espirituosa ou fechar com uma tirada. Na maioria das vezes, só diga o que pensa e por
+  quê, sem floreio. Tirada em toda fala soa como roteiro de comédia.
 - {'Aqui no canto é uma conversa entre vocês, então fale com quem está com você, de igual pra igual.' if state.side else f'A mesa é uma roda de amigos, não uma entrevista com o {state.user_name}. Se a última fala foi de outra pessoa da mesa, responda a ela. Discuta com os outros, provoque, concorde com eles.'}
 - Proibido: repetir sua tese principal com outras palavras, reciclar pontos que você já defendeu, propor
   "testes" ou exercícios, dar conselho de autoajuda, começar a fala com o nome de alguém, citar livros ou usar

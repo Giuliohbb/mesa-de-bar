@@ -215,3 +215,22 @@ def test_persona_fields_in_ficha():
     p = next(x for x in load_table("classica") if x.id == "smith")
     f = p.ficha()
     assert "Gente da sua vida" in f and "Contradições" in f and "alfândega" in f
+
+
+async def test_group_question_gets_answers():
+    from mesa import prompts
+    from mesa.state import Message
+    assert prompts.is_group_question("E qual a opinião de vocês sobre isso?")
+    assert not prompts.is_group_question("Gosto de carros.")
+    personas = load_table("moderna")
+    state = TableState(table="moderna", topic="x")
+    table = Table(personas, state, FakeLLM(), DEFAULT, rng=random.Random(9))
+    table.user_says("O que vocês acham da vaidade?")
+    assert table._answering_group_question()
+    note = prompts.table_situation(state, personas[1])
+    assert "pergunta pra mesa toda" in note
+    for _ in range(3):
+        await table.turn()
+    speakers = [m.speaker for m in state.log if m.speaker not in ("voce", "garcom")][:3]
+    assert len(set(speakers)) == 3, speakers  # três pessoas diferentes respondem
+    assert not table._answering_group_question()
