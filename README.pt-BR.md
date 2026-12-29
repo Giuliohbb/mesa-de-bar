@@ -46,7 +46,7 @@ O `mesa-eval` roda cenários roteirizados sem interface e gera um relatório com
 - **Métricas por regra.** Taxa de repetição, vocativos, muletas, jargão, vazamento de perfil, proporção de falas dirigidas ao usuário e equilíbrio de turnos entre os agentes.
 - **Juiz por LLM.** Uma rubrica fixa que dá nota pra se a conversa segue um fio, se parece uma roda de amigos, se as falas reagem de forma específica em vez de recitar, se soam faladas, se continuam simples, se variam, e se cada persona soa como a pessoa real. Ele também aponta as piores falas e a melhor.
 
-O `python -m evals.compare runs/A runs/B` compara duas rodadas, então cada mudança de prompt pode ser conferida contra a anterior. O histórico das iterações fica em [docs/LOG.md](docs/LOG.md).
+O `python -m evals.compare runs/A runs/B` compara duas rodadas, então cada mudança de prompt pode ser conferida contra a anterior. O `python -m evals.annotate runs/A runs/B` abre uma página local que mostra o mesmo cenário das duas rodadas lado a lado, às cegas e em ordem sorteada, e registra qual você prefere, com etiquetas e uma nota opcionais. Esses votos calibram o juiz e servem também como dado de preferência para um futuro experimento de fine-tuning. O histórico das iterações fica em [docs/LOG.md](docs/LOG.md).
 
 ## Como rodar
 

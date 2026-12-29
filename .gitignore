@@ -14,3 +14,6 @@ indexes/
 
 # Saídas de execução e avaliação
 runs/
+
+# Anotações humanas (podem ter notas pessoais; versione só se quiser)
+evals/anotacoes/

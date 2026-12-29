@@ -48,7 +48,7 @@ Each persona can have a corpus of its own words in `corpus/<persona_id>/` (books
 - **Rule metrics.** Repetition rate, vocatives, tics, jargon, profile leaks, share of lines aimed at the user, turn balance between agents.
 - **LLM judge.** A fixed rubric scoring whether the conversation follows a thread, feels like friends talking, reacts specifically instead of reciting, sounds spoken, stays simple, varies, and whether each persona sounds like the real person. It also quotes the worst and best lines.
 
-`python -m evals.compare runs/A runs/B` diffs two runs, so every prompt change can be checked against the last one. The iteration history lives in [docs/LOG.md](docs/LOG.md).
+`python -m evals.compare runs/A runs/B` diffs two runs, so every prompt change can be checked against the last one. `python -m evals.annotate runs/A runs/B` opens a local page that shows the same scenario from both runs side by side, blind and in random order, and records which one you prefer, with optional tags and a note. Those votes calibrate the judge and double as preference data for a future fine-tuning experiment. The iteration history lives in [docs/LOG.md](docs/LOG.md).
 
 ## Running it
 
