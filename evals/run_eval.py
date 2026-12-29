@@ -23,7 +23,7 @@ import yaml
 from dotenv import load_dotenv
 
 from mesa.config import DEFAULT
-from mesa.llm import PROVIDERS, make_llm
+from mesa.llm import PROVIDERS, UsageLimitError, make_llm
 from mesa.orchestrator import Table
 from mesa.personas import load_table
 from mesa.prompts import transcript
@@ -60,14 +60,22 @@ async def run_scenario(sc: dict, llm, cfg, use_judge: bool, seed: int) -> dict:
 
     # falas do usuário indexadas pelo turno em que entram
     script = {int(k): v for k, v in (sc.get("usuario") or {}).items()}
+    stopped: Exception | None = None
     for t in range(sc.get("turnos", 12)):
         if t in script:
             for line in [script[t]] if isinstance(script[t], str) else script[t]:
                 if table.command(line) is None:
                     table.user_says(line)
-        await table.turn()
+        try:
+            await table.turn()
+        except Exception as e:  # guarda o que já rodou em vez de perder a conversa inteira
+            stopped = e
+            break
 
     result = {"cenario": sc["_file"], "metricas": rule_metrics(state, personas, cfg.repetition_threshold)}
+    if stopped:
+        result["interrompido"] = {"turno": t, "erro": str(stopped)[:500], "limite": isinstance(stopped, UsageLimitError)}
+        use_judge = False  # conversa incompleta não vale nota
     if use_judge:
         try:
             result["juiz"] = await judge(state, personas, llm, cfg.judge)
@@ -82,7 +90,10 @@ def report(results: list[dict], usage, out: Path) -> str:
     lines = [f"# Avaliação {out.name}", ""]
     for r in results:
         m, j = r["metricas"], r.get("juiz", {})
-        lines += [f"## {r['cenario']}", "", "| métrica | valor |", "|---|---|"]
+        lines += [f"## {r['cenario']}", ""]
+        if r.get("interrompido"):
+            lines += [f"> Interrompido no turno {r['interrompido']['turno']}: {r['interrompido']['erro'][:300]}", ""]
+        lines += ["| métrica | valor |", "|---|---|"]
         lines += [f"| {k} | {v} |" for k, v in m.items() if k not in ("distribuicao_turnos", "personas_caladas")]
         lines += [f"| personas caladas | {', '.join(m['personas_caladas']) or 'nenhuma'} |"]
         lines += [f"| turnos por persona | {m['distribuicao_turnos']} |", ""]
@@ -119,6 +130,12 @@ async def main_async(args) -> None:
         r = await run_scenario(sc, llm, cfg, not args.sem_juiz, args.seed)
         r["_state"].save(out / f"{sc['_file']}.json")
         results.append(r)
+        if r.get("interrompido"):
+            i = r["interrompido"]
+            print(f"  parou no turno {i['turno']}: {i['erro'][:200]}")
+            if i["limite"]:
+                print("  limite de uso atingido; os próximos cenários ficam pra depois.")
+                break
     clean = [{k: v for k, v in r.items() if not k.startswith("_")} for r in results]
     (out / "metrics.json").write_text(json.dumps(clean, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "report.md").write_text(report(results, llm.usage, out), encoding="utf-8")

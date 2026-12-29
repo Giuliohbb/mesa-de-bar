@@ -234,3 +234,19 @@ async def test_group_question_gets_answers():
     speakers = [m.speaker for m in state.log if m.speaker not in ("voce", "garcom")][:3]
     assert len(set(speakers)) == 3, speakers  # três pessoas diferentes respondem
     assert not table._answering_group_question()
+
+
+async def test_eval_survives_limit_error():
+    from evals.run_eval import load_scenarios, run_scenario
+    from mesa.llm import UsageLimitError, ClaudeCodeLLM
+
+    class Dying(FakeLLM):
+        async def complete_json(self, prompt, stage, system=None):
+            if self.n > 20:
+                raise UsageLimitError("limite de uso do Claude: You've hit your limit")
+            return await super().complete_json(prompt, stage, system)
+
+    r = await run_scenario(load_scenarios("mesa_sozinha")[0], Dying(), DEFAULT, use_judge=True, seed=1)
+    assert r["interrompido"]["limite"] and "juiz" not in r and r["metricas"]["falas"] >= 1
+    out = '{"type":"result","is_error":true,"result":"Claude AI usage limit reached|1767000000","usage":{}}'
+    assert "usage limit" in ClaudeCodeLLM._error_text(out, "")

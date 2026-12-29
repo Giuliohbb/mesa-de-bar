@@ -17,6 +17,18 @@ from typing import Any, Protocol
 from .config import StageConfig
 
 
+class UsageLimitError(RuntimeError):
+    """O provedor recusou por limite de uso (assinatura ou cota). Não adianta tentar de novo agora."""
+
+
+LIMIT_HINTS = ("limit", "limite", "quota", "rate", "usage", "credit", "overloaded")
+
+
+def _limit_like(msg: str) -> bool:
+    m = msg.lower()
+    return any(h in m for h in LIMIT_HINTS)
+
+
 class LLM(Protocol):
     async def complete(self, prompt: str, stage: StageConfig, system: str | None = None) -> str: ...
 
@@ -147,29 +159,50 @@ class ClaudeCodeLLM:
             "--system-prompt", sys_prompt, "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
             "--no-session-persistence", "--max-turns", "1",
         ]
-        full = prompt
-        async with self._sem:
-            proc = await asyncio.create_subprocess_exec(
-                *args,
-                stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-                env=self._env,
-                cwd=self._cwd,
-            )
-            try:
-                out, err = await asyncio.wait_for(proc.communicate(full.encode()), self.timeout)
-            except asyncio.TimeoutError:
-                proc.kill()
-                raise RuntimeError("claude -p demorou demais")
-        if proc.returncode != 0:
-            raise RuntimeError(f"claude -p falhou: {err.decode()[:300] or out.decode()[:300]}")
-        return self._result(out.decode(), stage.model)
+        last_error = ""
+        for attempt in range(3):
+            async with self._sem:
+                proc = await asyncio.create_subprocess_exec(
+                    *args,
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                    env=self._env,
+                    cwd=self._cwd,
+                )
+                try:
+                    out, err = await asyncio.wait_for(proc.communicate(prompt.encode()), self.timeout)
+                except asyncio.TimeoutError:
+                    proc.kill()
+                    last_error = "claude -p demorou demais"
+                    continue
+            if proc.returncode == 0:
+                return self._result(out.decode(), stage.model)
+            last_error = self._error_text(out.decode(), err.decode())
+            if _limit_like(last_error) or attempt == 2:
+                break
+            await asyncio.sleep(5 * (attempt + 1))  # falha passageira: espera e tenta de novo
+        if _limit_like(last_error):
+            raise UsageLimitError(f"limite de uso do Claude: {last_error}")
+        raise RuntimeError(f"claude -p falhou: {last_error}")
+
+    @staticmethod
+    def _error_text(stdout: str, stderr: str) -> str:
+        """Tira do JSON de saída a mensagem que importa (o campo result), em vez de cortar o começo."""
+        try:
+            data = parse_json(stdout)
+            msg = str(data.get("result") or data.get("error") or "").strip()
+            if msg:
+                return msg[:500]
+        except ValueError:
+            pass
+        return (stderr.strip() or stdout.strip())[-500:]
 
     def _result(self, stdout: str, model: str) -> str:
         data = parse_json(stdout)
         if data.get("is_error"):
-            raise RuntimeError(f"claude -p: {str(data.get('result'))[:300]}")
+            msg = str(data.get("result"))[:500]
+            raise (UsageLimitError if _limit_like(msg) else RuntimeError)(f"claude -p: {msg}")
         u = data.get("usage") or {}
         inp = sum(int(u.get(k, 0) or 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
         self.usage.add(model, inp, int(u.get("output_tokens", 0) or 0))
@@ -214,6 +247,8 @@ class OpenAICompatLLM:
             if r.status_code == 429 and attempt < 3:  # limite do plano grátis: espera e tenta de novo
                 await asyncio.sleep(float(r.headers.get("retry-after", 10 * (attempt + 1))))
                 continue
+            if r.status_code == 429:
+                raise UsageLimitError(f"limite do provedor: {r.text[:300]}")
             r.raise_for_status()
             break
         data = r.json()
