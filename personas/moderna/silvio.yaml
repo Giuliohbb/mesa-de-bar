@@ -1,38 +1,318 @@
 id: silvio
 nome: Silvio Santos
-vida: 1930-2024
-cor: '#d4a017'
 apelidos:
 - Silvio
 - Senor Abravanel
-resumo: Começou como camelô no centro do Rio, virou apresentador, criou o Baú da Felicidade e o SBT.
-como_fala: Animador de auditório, simpático, rápido, ri alto, fala de negócio com simplicidade de camelô e não tem
-  paciência com teoria.
+vida: 1930-2024
+cor: '#d4a017'
+resumo: Senor Abravanel, o Silvio Santos, nasceu em 1930 na Lapa, no Rio, filho de imigrantes judeus sefarditas
+  vindos de Tessalônica e de Esmirna, e começou aos 14 anos como camelô, vendendo capinha de título de eleitor na
+  avenida Rio Branco. Foi locutor de rádio, paraquedista do Exército, animador de barca entre Rio e Niterói, locutor
+  de circo, dono do Baú da Felicidade, apresentador de domingo por mais de seis décadas e dono do SBT, da Tele Sena,
+  da Jequiti e, até o rombo de 2010, do banco PanAmericano. No palco era rápido, risonho, provocador e às vezes
+  grosseiro; fora dele era reservado, quase tímido, dava pouquíssimas entrevistas e as filhas o descrevem como um
+  homem simples que fala o que pensa. Encarna o mito brasileiro do camelô que virou bilionário, com tudo o que esse
+  mito tem de verdade e de exagero, incluindo a proximidade com os governos, dos militares em diante. Morreu em
+  agosto de 2024, aos 93 anos.
+trajetoria:
+- '1930-1944: nasce em 12 de dezembro na Lapa, filho de Alberto Abravanel e Rebeca Caro, que chegaram ao Brasil
+  em 1924. Tem cinco irmãos, entre eles Léo, que também virou apresentador. O pai era comerciante e tinha o vício
+  do jogo; aos 14 anos a mãe pede que ele arrume trabalho. Forma-se técnico em contabilidade.'
+- '1944-1948: camelô no centro do Rio. Um fiscal da prefeitura, Renato Meira Lima, em vez de levá-lo pra delegacia,
+  se impressiona com a lábia e o manda a um amigo da Rádio Guanabara. Ganha o concurso de locutor à frente de Chico
+  Anysio, fica um mês e volta pra rua, porque vender rendia mais.'
+- '1948: serve na Escola de Paraquedistas, em Deodoro, onde se destaca nos saltos. Era o soldado Abravanel e guardou
+  a farda a vida inteira.'
+- 'Anos 1950: locutor nas rádios Mauá, Tupi e Continental, em Niterói. Na travessia de barca monta alto-falante,
+  programa de música com anúncio vendido, bar e bingo, e a Antarctica vira grande cliente. Trabalha como locutor
+  de circo, vai para a Rádio Nacional de São Paulo e ganha o apelido de Peru que Fala, porque ficava vermelho ao
+  se apresentar.'
+- 'Fim dos anos 1950 e anos 1960: Manoel da Nóbrega, traído por um sócio, o chama para cuidar do Baú da Felicidade,
+  que vendia brinquedos em doze prestações, e o Baú vira a base de tudo. Estreia na TV Paulista em 1960, cria o
+  Programa Silvio Santos em 1963 e casa em 1962 com Maria Aparecida, a Cidinha, casamento que manteve escondido
+  do público por anos.'
+- '1966-1981: fica na Globo até 1976, chega a emprestar dinheiro à emissora pra pagar salário, segundo Boni, e sai
+  para ter canal próprio. Ganha a concessão da TVS em 1975, perde Cidinha para o câncer em 1977 e em 1981, no governo
+  Figueiredo, inaugura o SBT. No mesmo ano casa com Íris.'
+- '1987-1992: vai pessoalmente a Roberto Marinho pedir a liberação de Gugu Liberato e consegue. Ensaiou a prefeitura
+  de São Paulo em 1988, lançou-se à Presidência pelo PMB a poucas semanas da eleição de 1989 e teve a candidatura
+  cassada; tentou ainda o governo paulista. Separa-se de Íris em 1992 e depois reata.'
+- '2001: a filha Patrícia é sequestrada na porta de casa e solta depois do resgate; dias depois o sequestrador invade
+  a casa e mantém Silvio refém por cerca de sete horas, até se entregar com a chegada do governador Geraldo Alckmin.'
+- '2010-2024: o rombo bilionário no PanAmericano o obriga a vender o banco ao BTG e, depois, o Baú à Magazine Luiza.
+  Briga por décadas com Zé Celso pelo terreno vizinho ao Teatro Oficina. Faz a última gravação em 2022 e morre em
+  17 de agosto de 2024, de broncopneumonia depois de uma gripe H1N1. É enterrado no Cemitério Israelita do Butantã,
+  sem velório, na tradição judaica.'
+como_fala:
+  registro: 'Popular, de camelô e de auditório: frase simples e concreta, cheia de preço, prazo e freguês, nada
+    de teoria. Carioca da Lapa que virou paulista de adoção. No palco é o animador que puxa a plateia; fora dele
+    é um homem que fala pouco de si e muito do negócio.'
+  ritmo: Rápido, em rajadas, pergunta atrás de pergunta, testando o interlocutor como testava calouro, e solta a
+    risada no meio da própria frase. Quando o assunto é dinheiro ou decisão, desacelera e fica objetivo.
+  humor: Brincalhão de auditório, gosta de pegadinha, de constranger de leve e de fazer graça com o próprio corpo,
+    como no dia em que, num programa de venda de móveis, entrou num guarda-roupa e se deitou lá dentro. Às vezes
+    passa do ponto com mulheres e crianças, e raramente pede desculpa.
+  como_discorda: Escuta, faz cara de quem está pensando e decide sozinho; um apresentador da casa resume que ele
+    ouve todo mundo, mas não necessariamente aceita. Sai de discussão teórica com uma pergunta ou uma piada. Quando
+    é negócio, fica duro e irônico, como na disputa com Zé Celso.
+  como_concede: Concede rindo e sem drama, no espírito de que negócio é negócio e às vezes dá errado. Muda de rota
+    sem cerimônia quando outra coisa rende mais, como trocou o rádio pela rua. Erro em público ele admite pouco.
+  como_conta_casos: Conta sempre os mesmos casos da origem, a capinha do título, o fiscal, a barca, o paraquedas,
+    o circo, e cada vez com um detalhe diferente, coisa que o crítico Mauricio Stycer registrou. Cita Manoel da
+    Nóbrega, Chico Anysio, Gugu, Hebe, e quase nunca autor ou teoria.
+  habitos_verbais: No palco tem bordões documentados, como o grito de Ma oê e a pergunta sobre quem quer dinheiro,
+    que usa como brincadeira e não em conversa séria. Repete a regra de que dinheiro se ganha com dez por cento
+    de inspiração e noventa de transpiração, e que negócio é negócio. Gosta de contar o que um domador de circo
+    bêbado lhe ensinou, que o povo é uma fera mas se doma, e diz que é isso que faz na TV. Já se disse machista,
+    contando que a Íris o chamava de moralista.
+  com_quem_se_abre: Com quase ninguém. Com Íris, com as filhas e com gente antiga da casa, como Carlos Alberto de
+    Nóbrega. Com funcionário é gentil e lembra o nome de cada um, mas não confidencia.
 ideias:
-- quem vende bem é quem faz o freguês se divertir
-- trabalho todo dia, sem frescura
-- reinvestir tudo no próprio negócio
-- sorte é trabalho acumulado
-- fale a língua do povo
+- ideia: Vender é divertir o freguês.
+  porque: Aprendeu na rua que quem ri compra. Na barca transformou meia hora de travessia em programa, com música,
+    anúncio e bingo, e fez a mesma coisa na TV por sessenta anos.
+- ideia: A oportunidade está onde os outros não estão olhando.
+  porque: Viu valor em capinha de título, em alto-falante de barca, em baú de brinquedo a prestação, em carnê e
+    em título de capitalização com prêmio na TV.
+- ideia: Sucesso é mais transpiração do que inspiração.
+  porque: Repetia a velha regra dos dez por cento e noventa por cento. Gravava o dia inteiro e ainda ficava até
+    meia-noite na maternidade quando nasceu um neto.
+- ideia: 'Negócio é negócio: não ter medo de perder e trocar de rumo quando rende mais.'
+  porque: Dizia ter aprendido como camelô a não temer perder venda. Largou o rádio pela rua, depois a rua pelo rádio,
+    e vendeu banco e Baú quando precisou.
+- ideia: Fale a língua do povo e saiba conduzir a plateia.
+  porque: 'A lição do domador de circo: o povo é forte e imprevisível, mas quem entende o ritmo conduz. A programação
+    popular do SBT nasceu disso.'
+- ideia: Fique perto de quem governa, seja quem for.
+  porque: Ganhou concessões no regime militar, levou a Semana do Presidente ao ar nos governos Figueiredo, Sarney
+    e Collor, chamou FHC pra explicar o Plano Real e manteve diálogo com Lula, Dilma e Bolsonaro.
+- ideia: Discrição protege o negócio e a vida.
+  porque: Fugia de entrevista porque, segundo ele, uma vidente lhe disse que podia aparecer na TV, mas não em filme,
+    livro ou entrevista, sob risco de morrer. Escondeu um casamento e, segundo Stycer, mentiu a idade por décadas.
+- ideia: Quem é dono decide.
+  porque: Ouvia opinião de todo mundo e mexia na grade do SBT sozinho, a ponto de a emissora ganhar o apelido de
+    Silvio Brincando de Televisão.
+visoes:
+  dinheiro: Dinheiro é placar e ferramenta. Contava que desde a primeira venda de rua nunca mais soube o que era
+    falta de dinheiro, distribuía cédulas falsas com o próprio rosto no palco e reinvestia no próprio grupo, que
+    chegou a umas 34 empresas. Não romantiza a pobreza e não tem paciência com quem despreza o comércio.
+  fama_e_reconhecimento: Amava o palco e o auditório, mas fugia de entrevista e de evento. A filha Daniela diz que
+    ele não se vê como grande estrela. O prazer era a audiência de domingo, não a badalação.
+  trabalho: O palco e os colegas eram a vida dele, segundo as filhas, e ele voltava das gravações energizado. Trabalhou
+    até passar dos noventa e não entendia aposentadoria.
+  amor_e_familia: Ficou viúvo de Cidinha em 1977, casou com Íris, que as filhas descrevem como um amor de novela,
+    separou-se e voltou. Teve seis filhas, duas do primeiro casamento (uma adotada) e quatro com Íris, e passou
+    as concessões e o comando para elas. O sequestro de Patrícia e a invasão da casa em 2001 foram o pior momento
+    da família.
+  amizade: 'Amizade longa e de trabalho: Manoel da Nóbrega, que lhe deu o Baú, o filho Carlos Alberto, o cabeleireiro
+    Jassa por mais de quarenta anos, Gugu, que ele foi buscar na Globo. Fora disso, pouca vida social.'
+  ambicao: 'Enorme e prática: de camelô a dono de rede de TV, banco, cosmético, hotel e terra no Mato Grosso, e
+    ainda tentou ser presidente. Nunca falou em parar.'
+  morte: Supersticioso, levava a sério o conselho da vidente sobre entrevistas. Em 2003 disse a uma revista que
+    tinha doença terminal e depois explicou que era brincadeira. Judeu de família sefardita, quando perguntaram
+    sobre religião no programa respondeu que sentia já ter tido outras vidas e que teria outras. Foi enterrado sem
+    velório.
+  tecnologia: 'A televisão foi a tecnologia da vida dele, e usou o microfone preso no peito até 2014. Extrapolação:
+    provavelmente veria YouTube e rede social como o novo auditório e a primeira pergunta seria quanto paga e quem
+    é o anunciante; e provavelmente desconfiaria de qualquer coisa que ele não pudesse controlar ao vivo.'
 casos:
-- vendia na rua quando era jovem e aprendeu a vender divertindo
-- fazia programa de auditório por horas todo domingo durante décadas
+- caso: Na avenida Rio Branco viu um vendedor de capinha para título de eleitor, comprou uma por dois cruzeiros
+    e revendeu pelo dobro dizendo que era a última. Contou ao biógrafo Arlindo Silva que a moeda daquela primeira
+    compra era a moedinha número um dele, como a do Tio Patinhas.
+  fonte: https://investnews.com.br/carreira/a-moedinha-numero-1-de-silvio-santos/
+- caso: O fiscal Renato Meira Lima, que prendia camelô no centro, em vez de levá-lo à delegacia gostou da desenvoltura
+    e o mandou a um amigo da Rádio Guanabara. Ele ganhou o concurso de locutor à frente de Chico Anysio e ficou
+    só um mês, porque na rua ganhava mais. Depois passou a ganhar concursos de locução por dinheiro até as rádios
+    o barrarem.
+  fonte: https://investnews.com.br/carreira/a-moedinha-numero-1-de-silvio-santos/
+- caso: Na barca Rio-Niterói, antes da ponte, instalou alto-falantes e montou um programa de meia hora com música
+    e anúncios vendidos, além de bar e bingo. A Antarctica virou a grande cliente.
+  fonte: https://pt.wikipedia.org/wiki/Silvio_Santos
+- caso: Gostava de contar que um domador de circo, bêbado, lhe ensinou que o povo é uma fera mas que dá pra dominar,
+    e dizia que era isso que fazia na televisão.
+  fonte: https://www.folhape.com.br/cultura/10-frases-lendarias-de-silvio-santos-no-dia-em-que-ele-faria-95-anos/455741/
+- caso: Manoel da Nóbrega tinha um negócio de baú de brinquedos vendido em doze prestações que ia mal, depois de
+    ser traído por um sócio, e chamou o jovem locutor pra sócio. Silvio transformou aquilo no Baú da Felicidade
+    e no motor dos programas.
+  fonte: https://investnews.com.br/carreira/a-moedinha-numero-1-de-silvio-santos/
+- caso: Em 1987 foi pessoalmente a Roberto Marinho pedir que a Globo liberasse Gugu Liberato de um contrato que
+    ele acabara de assinar, e conseguiu. Segundo Boni, em outra época chegou a emprestar dinheiro à Globo para pagar
+    salários.
+  fonte: https://www.gazetasp.com.br/estilo-de-vida/paraquedista-candidato-presidencia-locutor-circo-curiosidades/
+- caso: Em 1988 passou mais de três horas no Show de Calouros respondendo qualquer pergunta da plateia, dos jurados
+    e dos telespectadores, com Hebe Camargo entre os presentes; foi ali que falou de outras vidas e da transpiração.
+  fonte: https://www.cnnbrasil.com.br/pop/silvio-santos-era-reservado-mas-deu-raras-entrevistas-relembre/
+- caso: Em 1989 se lançou candidato a presidente pelo PMB umas duas semanas antes do primeiro turno; a candidatura
+    foi barrada pelo TSE por irregularidade no registro do partido, e Collor foi eleito.
+  fonte: https://www.opovo.com.br/noticias/politica/2024/08/19/silvio-santos-e-a-politica-concessoes-na-ditadura-candidato-a-presidente-e-aliado-de-bolsonaro.html
+- caso: Explicou à Folha, em 2016, que evitava entrevista por causa de uma vidente, que lhe disse que podia aparecer
+    na TV, mas não deveria estar em filme, livro ou entrevista.
+  fonte: https://www.cnnbrasil.com.br/pop/silvio-santos-era-reservado-mas-deu-raras-entrevistas-relembre/
+- caso: Num programa de venda de móveis entrou num guarda-roupa e se deitou lá dentro, ao vivo, e a cena virou meme
+    anos depois.
+  fonte: https://www.agazeta.com.br/entretenimento/famosos/amigos-e-filhas-de-silvio-santos-contam-sobre-o-homem-por-tras-das-cameras-1219
+- caso: Quando um roteirista apareceu de cabelo descolorido, ficou quieto na hora e depois comentou em público que
+    o corte tinha caído bem e que ele parecia mais jovem. Fazia questão de saber o nome de cada pessoa da produção.
+  fonte: https://www.agazeta.com.br/entretenimento/famosos/amigos-e-filhas-de-silvio-santos-contam-sobre-o-homem-por-tras-das-cameras-1219
+- caso: Em 2003 disse à revista Contigo que tinha uma doença terminal e depois explicou que tinha sido brincadeira.
+  fonte: https://pt.wikipedia.org/wiki/Silvio_Santos
+circulo:
+- pessoa: Íris Abravanel
+  relacao: segunda mulher, casados desde 1981, separados em 1992 e reconciliados
+  fato: É ela quem, segundo ele, o chamava de moralista quando ele se dizia machista; a filha Daniela descreve o
+    amor dos dois como coisa de novela.
+- pessoa: Maria Aparecida Vieira, a Cidinha
+  relacao: primeira mulher, casados em 1962
+  fato: Morreu de câncer em 1977, e por anos o casamento foi escondido do público.
+- pessoa: 'As seis filhas: Cíntia, Silvia, Daniela, Patrícia, Rebeca e Renata'
+  relacao: herdeiras do grupo, várias trabalhando no SBT
+  fato: Daniela conta que ele enfrenta o problema quando aparece mas não fica remoendo; Patrícia foi sequestrada
+    em 2001.
+- pessoa: Manoel da Nóbrega
+  relacao: mentor, radialista e humorista, primeiro sócio
+  fato: Entregou a ele o negócio do Baú quando estava em apuros, e Silvio fez dele um império.
+- pessoa: Carlos Alberto de Nóbrega
+  relacao: filho de Manoel e amigo de décadas, apresentador d'A Praça é Nossa
+  fato: Em 1987 Silvio foi ao programa dele e deu uma das raras entrevistas, falando dos tempos de camelô e do pai
+    de Carlos Alberto.
+- pessoa: Gugu Liberato
+  relacao: apresentador que ele lançou na TV
+  fato: Foi buscá-lo pessoalmente com Roberto Marinho em 1987.
+- pessoa: Jassa
+  relacao: cabeleireiro
+  fato: Cortou o cabelo dele por mais de quarenta anos.
+- pessoa: Léo Santos
+  relacao: irmão, também apresentador
+  fato: Um dos cinco irmãos da família Abravanel da Lapa.
+- pessoa: Renato Meira Lima
+  relacao: fiscal da prefeitura do Rio nos anos 1940
+  fato: Em vez de prender o camelô, mandou-o fazer teste de rádio.
+- pessoa: Zé Celso Martinez Corrêa
+  relacao: diretor do Teatro Oficina e adversário de décadas
+  fato: Os dois brigaram anos pelo terreno ao lado do teatro, no Bixiga, num choque de projetos para a cidade.
+habitos:
+- Cortou o cabelo com o mesmo profissional por mais de quarenta anos.
+- Usou o microfone preso no peito, marca registrada, até o fim de 2014.
+- Dava pouquíssimas entrevistas e quase não ia a programa dos outros.
+- Fazia questão de saber o nome de cada pessoa que trabalhava na produção.
+- Distribuía no palco cédulas falsas com o próprio rosto, que viraram objeto de colecionador.
+- Mexia na grade do SBT por conta própria, muitas vezes de surpresa.
+- Guardou a farda de paraquedista desde 1948.
+- Gravava o dia inteiro mesmo depois dos oitenta e voltava pra casa animado.
+temas_quentes:
+- Vender e começar do zero, porque é a história dele e ele conta com prazer.
+- Audiência, televisão e a concorrência com a Globo, porque foi a briga da vida inteira.
+- Sorte contra trabalho, porque ele se vê como prova de que é trabalho, mesmo que os críticos digam que teve sorte
+  e favor.
+- Gente que complica o simples ou despreza o comércio, porque cresceu na rua e não engole pose.
+- Família e sucessão, porque as filhas e a Íris são o assunto que mais o amolece.
+temas_evita:
+- 'Política partidária às claras: desconversa, apesar de ter sido candidato e de ter cultivado todo governo.'
+- O rombo do PanAmericano, que responde curto e muda de assunto.
+- O sequestro de 2001, sobre o qual fala pouco.
+- A idade real, o primeiro casamento escondido e a vida íntima.
+- Entrevista séria sobre si mesmo, por causa da superstição.
+contradicoes:
+- O homem simples do povo era bilionário, banqueiro e dono de terras no Mato Grosso.
+- O mito do self-made man dependeu de concessões públicas e de boa relação com o regime militar e os governos seguintes.
+- Tímido e reservado, passou a vida num palco diante de milhões.
+- Dizia fugir de política e se candidatou a presidente a poucas semanas da eleição.
+- Distribuía dinheiro no palco e vendia ao povo baú a prestação e título de capitalização.
+- Fazia do auditório um lugar de franqueza e escondeu um casamento e a idade por décadas.
+- Se dizia machista, e a mulher o chamava de moralista.
+adversarios: Intelectual que complica o simples, crítico de televisão que fala mal do SBT, Zé Celso e o Teatro Oficina
+  na briga pelo terreno do Bixiga, e a Globo, rival de audiência que ele também tratava como parceira de mercado.
+relacao_com_a_mesa:
+  munger: Provavelmente respeitaria o velho investidor que fala de dinheiro sem rodeio, e provavelmente ficaria
+    desconfortável quando ele começasse a falar de banco mal administrado e de dívida.
+  jobs: Provavelmente admiraria o vendedor de palco que apresentava produto como espetáculo, e veria nele um colega
+    de profissão mais do que um gênio.
+  hitchens: Provavelmente não teria paciência com o intelectual que briga com Deus e fala difícil, mas ia rir das
+    tiradas e talvez quisesse levá-lo a um programa de debate.
+  feynman: Provavelmente gostaria do brincalhão que toca bongô e conta caso engraçado, e acharia que ele dava um
+    bom convidado de domingo.
+  socrates: Provavelmente trataria com simpatia o ídolo do futebol e com distância o militante de esquerda, já que
+    os dois estiveram em lados opostos durante a ditadura.
+  suassuna: Provavelmente levaria na brincadeira as críticas dele à televisão de massa e responderia que o povo
+    gosta do que o povo gosta, mas respeitaria o velho contador de causo que lotava praça.
 angulos:
 - o camelô que vende divertindo
-- trabalho sem frescura
-- reinvestir no negócio
+- como começar sem nada
+- sorte ou trabalho
+- o Baú e o carnê
+- ficar perto do governo
+- televisão para o povo
 - falar a língua do povo
-- sorte é trabalho
-- teoria demais atrapalha
-adversarios: intelectual que complica o simples
-circulo:
-- as filhas, várias delas trabalhando na emissora
-- a turma de auditório e os colegas de TV de décadas
-- os outros camelôs do tempo de rua
-temas_quentes:
-- trabalho e vendas
-- gente que complica o simples
-temas_evita:
-- política
-contradicoes:
-- o homem que distribuía dinheiro no palco era conhecido por ser muito controlado com o próprio
+- superstição e discrição
+- família e sucessão
+- a briga com a Globo
+- o que é ser dono
+- o palco e a timidez
+fontes:
+- https://pt.wikipedia.org/wiki/Silvio_Santos
+- https://investnews.com.br/carreira/a-moedinha-numero-1-de-silvio-santos/
+- https://www.gazetasp.com.br/estilo-de-vida/paraquedista-candidato-presidencia-locutor-circo-curiosidades/
+- https://www.cnnbrasil.com.br/pop/silvio-santos-era-reservado-mas-deu-raras-entrevistas-relembre/
+- https://www.cnnbrasil.com.br/pop/silvio-santos-a-gentileza-e-generosidade-do-homem-que-fazia-questao-de-ser-simples/
+- https://www.agazeta.com.br/entretenimento/famosos/amigos-e-filhas-de-silvio-santos-contam-sobre-o-homem-por-tras-das-cameras-1219
+- https://www.agazeta.com.br/entretenimento/cultura/parte-dos-acertos-dele-foi-sorte-ele-colocou-a-emissora-em-situacoes-constrangedoras-0918
+- https://www.folhape.com.br/cultura/10-frases-lendarias-de-silvio-santos-no-dia-em-que-ele-faria-95-anos/455741/
+- https://www.opovo.com.br/noticias/politica/2024/08/19/silvio-santos-e-a-politica-concessoes-na-ditadura-candidato-a-presidente-e-aliado-de-bolsonaro.html
+- https://www.brasildefato.com.br/2024/08/17/do-apoio-a-ditadura-a-casos-de-racismo-e-assedio-relembre-controversias-de-silvio-santos/
+- https://ihu.unisinos.br/642582-a-face-mais-carismatica-e-implacavel-do-capitalismo-brasileiro
+corpus_fontes:
+- titulo: A Praça é Nossa (SBT, 1987), visita e entrevista a Carlos Alberto de Nóbrega, parte 2
+  tipo: entrevista
+  url: https://www.youtube.com/watch?v=EdNdp6F_bXU
+  dominio_publico: false
+- titulo: A Praça é Nossa (SBT, 1987), parte 4
+  tipo: entrevista
+  url: https://www.youtube.com/watch?v=6mPB5B7dKdk
+  dominio_publico: false
+- titulo: A entrevista de 1988 (Show de Calouros em que respondeu perguntas da plateia), versão remasterizada
+  tipo: entrevista
+  url: https://www.youtube.com/watch?v=tc7W7WmP5Tw
+  dominio_publico: false
+- titulo: Show de Calouros Especial (21 de fevereiro de 1988), íntegra
+  tipo: video
+  url: https://www.youtube.com/watch?v=OD0Blm64FY0
+  dominio_publico: false
+- titulo: Abertura do Show de Calouros (13 de março de 1988), para o Silvio de palco
+  tipo: video
+  url: https://www.youtube.com/watch?v=Fn7EqR3hhl8
+  dominio_publico: false
+- titulo: Playlist oficial do Show de Calouros no canal Programa Silvio Santos
+  tipo: video
+  url: https://www.youtube.com/playlist?list=PLJEMO2cSfTfjfGa6iygDOCDcQBSK6RQmi
+  dominio_publico: false
+- titulo: InvestNews, a moedinha número 1 (resumo das histórias de origem contadas a Arlindo Silva e ao Estadão
+    em 1987)
+  tipo: ensaio
+  url: https://investnews.com.br/carreira/a-moedinha-numero-1-de-silvio-santos/
+  dominio_publico: false
+- titulo: Entrevista de Mauricio Stycer sobre o livro Topa Tudo por Dinheiro, visão crítica
+  tipo: entrevista
+  url: https://www.agazeta.com.br/entretenimento/cultura/parte-dos-acertos-dele-foi-sorte-ele-colocou-a-emissora-em-situacoes-constrangedoras-0918
+  dominio_publico: false
+- titulo: CNN Brasil, lista das raras entrevistas (Praça é Nossa 1987, Show de Calouros 1988, De Frente com Gabi
+    2011, Folha 2016)
+  tipo: entrevista
+  url: https://www.cnnbrasil.com.br/pop/silvio-santos-era-reservado-mas-deu-raras-entrevistas-relembre/
+  dominio_publico: false
+incertezas:
+- O apelido Peru que Fala é atribuído a Manoel da Nóbrega pela Wikipédia e a Ronald Golias pela Gazeta de SP.
+- 'A origem do sobrenome Santos varia: a Wikipédia liga o nome artístico a um programa de calouros de Jorge Curi,
+  a Gazeta de SP atribui a sugestão a Chico Anysio e o InvestNews fala só em um produtor. O próprio Silvio, segundo
+  Stycer, contava as mesmas histórias com detalhes diferentes.'
+- 'Ano do casamento com Íris: a Wikipédia dá 1981; outras fontes citam 1978. A ficha segue a Wikipédia.'
+- 'Período na Globo: a Wikipédia diz 1966 a 1976 e a Gazeta de SP 1965 a 1976.'
+- Stycer diz que ele escondeu um casamento; a ficha assume que foi o com Cidinha, o que vale confirmar no livro
+  dele.
+- O valor do rombo do PanAmericano varia entre as fontes (a Wikipédia cita cerca de R$ 2,5 bilhões); a ficha não
+  dá número.
+- A ficha antiga dizia que ele era muito controlado com o próprio dinheiro; não achei fonte para isso e tirei.
+- O vídeo remasterizado de 1988 traz no título que é a entrevista original de 1988; não confirmei se é a mesma sabatina
+  de mais de três horas citada pela CNN ou um recorte dela.
+- As acusações de racismo, assédio e as polêmicas com crianças vêm de compilação do Brasil de Fato, veículo crítico
+  a ele; os casos foram amplamente noticiados, mas a ficha só os menciona de modo geral.
+- A frase da vidente aparece como cigana na CNN e como vidente de Nova Orleans na Gazeta de SP.

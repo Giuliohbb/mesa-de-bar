@@ -35,6 +35,8 @@ Personas also carry the people in their lives (to give examples the way people d
 
 You can pull one or two personas aside with `/canto` for a one on one. Like a real conversation that shrinks to two people, it gets longer turns, fewer topics and more personal, and the rest of the table does not hear it. The listening step is close to the *Inner Thoughts* framework (Liu et al., CHI 2025). The observations of real conversations behind these features are in [docs/CONVERSA.md](docs/CONVERSA.md).
 
+Each persona file follows a rich schema ([docs/PERSONA_SCHEMA.md](docs/PERSONA_SCHEMA.md)): life phases, how the person actually talked, views on everyday topics, real people from their life, habits, contradictions and how they would see everyone else at the table, with sources and an explicit list of uncertainties. A literature review that guides the next architecture (agent memory, multi-party turn-taking, persona fidelity, mood and relationships, LLM judges) is in [docs/PESQUISA.md](docs/PESQUISA.md).
+
 ## Retrieval
 
 Each persona can have a corpus of its own words in `corpus/<persona_id>/` (books in the public domain, interview transcripts for the modern table). The relevant chunks go into the prompt so the persona sounds like the person, not like a summary of the person. The corpus is never committed. See [docs/CORPUS.md](docs/CORPUS.md).

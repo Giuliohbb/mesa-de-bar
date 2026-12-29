@@ -11,6 +11,14 @@ Simulação multiagente de uma conversa de bar entre personas de pensadores (já
 - `corpus/` e `indexes/` nunca vão pro git (direitos autorais).
 - Toda mudança de comportamento dos agentes passa por `mesa/prompts.py`, `mesa/orchestrator.py`, `mesa/checks.py` ou pelas fichas em `personas/`.
 
+## Direção do projeto (decidida em 2026-12-28)
+- Context driven: os agentes recebem contexto e memória ricos e decidem com autonomia. Regra fixa só para o que é inegociável. O resto é princípio, usado com julgamento.
+- Inegociável: personas só de pessoas que já morreram; nunca inventar citação literal; não copiar material com direitos autorais.
+- Perfil do usuário: nem proibido nem obrigatório. O agente usa quando for relevante para a conversa.
+- Falar de pessoas vivas na conversa é permitido, com respeito básico, e deixando claro quando a informação é incerta ou pode ser boato.
+- Ânimo e relação entre os agentes mudam ao longo da noite, conforme a conversa se desenrola.
+- Memória entre sessões fica para uma versão futura.
+
 ## Como validar uma mudança
 1. `pytest` precisa passar (offline, LLM falso).
 2. Rodar `mesa-eval --barato` antes e depois da mudança.

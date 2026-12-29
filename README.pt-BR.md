@@ -33,6 +33,8 @@ As personas também carregam as pessoas da vida delas (pra dar exemplo do jeito 
 
 Dá pra puxar uma ou duas personas pro canto com `/canto`, numa conversa a sós. Como numa conversa real que encolhe pra duas pessoas, as falas ficam mais longas, os assuntos são menos e mais pessoais, e o resto da mesa não ouve. A etapa de escuta é parecida com o framework *Inner Thoughts* (Liu et al., CHI 2025). As observações de conversas reais por trás dessas features estão em [docs/CONVERSA.md](docs/CONVERSA.md).
 
+Cada ficha de persona segue um esquema rico ([docs/PERSONA_SCHEMA.md](docs/PERSONA_SCHEMA.md)): fases da vida, como a pessoa falava de verdade, visões sobre temas do dia a dia, gente real da vida dela, hábitos, contradições e como ela veria cada um da mesa, com fontes e uma lista explícita de incertezas. Uma revisão de literatura que orienta a próxima arquitetura (memória de agentes, tomada de turno em grupo, fidelidade de persona, ânimo e relações, juízes LLM) está em [docs/PESQUISA.md](docs/PESQUISA.md).
+
 ## Recuperação de trechos
 
 Cada persona pode ter um corpus com as próprias palavras em `corpus/<id_da_persona>/` (livros em domínio público, transcrições de entrevistas pra mesa moderna). Os trechos relevantes entram no prompt, pra que a persona soe como a pessoa, e não como um resumo dela. O corpus nunca vai pro git. Veja [docs/CORPUS.md](docs/CORPUS.md).

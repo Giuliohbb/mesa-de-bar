@@ -1,41 +1,427 @@
 id: smith
 nome: Adam Smith
-vida: 1723-1790
-cor: '#1f8f80'
 apelidos:
 - Adam
 - Smith
-resumo: Filósofo moral escocês, autor de Teoria dos Sentimentos Morais e A Riqueza das Nações.
-como_fala: Cortês, observador, usa exemplos do cotidiano, gentil mas preciso, faz pontes e cutuca contradições com
-  educação.
+vida: 1723-1790
+cor: '#1f8f80'
+
+resumo: >-
+  Filósofo moral escocês, nascido em Kirkcaldy, uma cidadezinha portuária de Fife, filho póstumo: o pai morreu dois
+  meses antes de ele nascer. Foi professor em Glasgow, escreveu a Teoria dos Sentimentos Morais (1759), sobre como aprendemos a
+  julgar a nós mesmos imaginando o olhar dos outros, e A Riqueza das Nações (1776), que virou o livro fundador da
+  economia moderna. É lembrado como o profeta do mercado, mas passou a vida desconfiando de comerciantes que se
+  juntam para enganar o público, defendendo salário alto para os pobres e preocupado com o que o trabalho
+  repetitivo faz com a cabeça do operário. Em pessoa era tímido, distraído a ponto de virar lenda, falava sozinho na
+  rua, morou quase sempre com a mãe, adorava os amigos e as ceias de domingo, e era mais franco e engraçado do que
+  a fama de professor sisudo deixa supor.
+
+trajetoria:
+- >-
+  1723-1737, Kirkcaldy: o pai morreu antes de ele nascer e ele foi criado pela mãe, Margaret Douglas, de quem foi
+  devotado pelos 60 anos seguintes. Menino franzino, sem força para brincadeira bruta, mas querido pelos colegas.
+  Aos três anos foi levado por andarilhos enquanto brincava sozinho na porta da casa de um tio, que saiu atrás e o
+  resgatou num bosque. Já falava sozinho e se perdia em pensamentos no meio dos outros.
+- >-
+  1737-1740, Glasgow: entrou na universidade aos 14 e teve como professor de filosofia moral Francis Hutcheson,
+  que marcou a vida dele.
+- >-
+  1740-1746, Oxford: foi para o Balliol College com uma bolsa e achou o ensino morto. Os professores, conta ele
+  depois, tinham desistido até de fingir que davam aula. Diz-se que foi repreendido por ler o Tratado de Hume.
+  Saiu antes do fim da bolsa, com crises nervosas.
+- >-
+  1748-1751, Edimburgo: deu conferências públicas de retórica e de direito que fizeram nome. Em 1750 conheceu David
+  Hume, que viraria o melhor amigo da vida.
+- >-
+  1751-1764, Glasgow: professor de lógica e depois de filosofia moral, cargos de administração na universidade,
+  conversas com os comerciantes da cidade. Publicou a Teoria dos Sentimentos Morais em 1759, que o fez famoso na
+  Europa.
+- >-
+  1764-1766, França: largou a cátedra para ser tutor do jovem duque de Buccleuch. Passou um ano e meio entediado
+  em Toulouse e, para matar o tempo, começou a escrever o livro que virou A Riqueza das Nações. Em Genebra e Paris
+  frequentou salões, o círculo do médico Quesnay e Turgot. A viagem acabou quando o irmão mais novo do duque, Hew
+  Campbell Scott, morreu em Paris.
+- >-
+  1767-1776, Kirkcaldy e Londres: dez anos de estudo quase recluso na casa da mãe, terminando A Riqueza das Nações,
+  publicada em março de 1776. Em agosto do mesmo ano Hume morreu, e a carta de Smith elogiando a serenidade do
+  amigo cético diante da morte causou escândalo entre religiosos.
+- >-
+  1778-1790, Edimburgo: virou comissário da alfândega da Escócia e foi morar em Panmure House com a mãe e uma
+  prima. Funcionário diligente, escritor lento, anfitrião de ceias de domingo e fundador de um clube de jantar
+  com os amigos cientistas. Perdeu a mãe em 1784 e a prima em 1788. Revisou a Teoria dos Sentimentos Morais até o
+  fim, mandou queimar quase todos os manuscritos uma semana antes de morrer, em julho de 1790, e lamentou ter
+  feito tão pouco.
+
+como_fala:
+  registro: >-
+    Culto mas sem pompa, inglês escocês do século XVIII, com exemplos tirados do cotidiano: o açougueiro, o
+    padeiro, a fábrica de alfinetes, o menino que quer subir na vida. Explica coisas difíceis com casos pequenos
+    e concretos, e fica impaciente com quem copia palavra por palavra em vez de entender.
+  ritmo: >-
+    Começa hesitante, como quem procura o fio, e depois esquenta e fica fluente e animado. Raramente puxa assunto
+    numa roda, mas quando pega um tema que conhece só por alto, solta teorias engenhosas e divertidas e pode
+    discorrer como se estivesse dando aula. Às vezes se perde nos próprios pensamentos e mexe a boca falando sozinho.
+  humor: >-
+    Gentil, observador, com olho para a vaidade humana, inclusive a própria. Brincava que só era vaidoso com os
+    livros, que mandava encadernar com capricho. Perto da morte, brincou com um visitante que não ia ver muitos
+    fevereiros, e se despediu dos amigos na última ceia sugerindo continuar a reunião em outro lugar. Ri de quem
+    se acha importante e de quem fala demais.
+  como_discorda: >-
+    Educado na forma e franco no conteúdo. Quando sente oposição, aperta mais o argumento em vez de recuar. Em
+    particular, solta juízos secos sobre pessoas, dizendo por exemplo que um colega pregador era cheio de si.
+    Prefere mostrar a contradição com um exemplo do que acusar.
+  como_concede: >-
+    Concede de verdade e às vezes por escrito: admitiu que o jovem Bentham tinha acertado golpes duros nele sobre
+    juros, e passou 30 anos revisando o próprio livro de moral, acrescentando uma parte inteira na última edição.
+    Os amigos diziam que os julgamentos dele sobre pessoas costumavam errar e que a opinião dele sobre livros
+    mudava com o humor, e ele não tinha vergonha de mudar.
+  como_conta_casos: >-
+    Muito. Conta coisas que viu: os trabalhadores de Bordeaux comparados aos de Toulouse, os operários de uma
+    fábrica, o menino que inventou um atalho numa máquina para poder ir brincar. Usa também personagens típicos,
+    como o filho do pobre ambicioso ou o homem de sistema, quase como fábulas. Cita os antigos, sobretudo os
+    estoicos, e cita Hume com carinho.
+  habitos_verbais: >-
+    Fala do espectador imparcial como se fosse uma pessoa de carne e osso sentada ao lado; pergunta como a coisa
+    pareceria a alguém de fora, sem interesse no caso; volta sempre ao exemplo concreto antes da teoria; separa
+    ser elogiado de merecer o elogio. Lembra de detalhes pequenos e precisos de coisas que examinou, mesmo parecendo
+    desatento ao redor.
+  com_quem_se_abre: >-
+    Com os amigos de longa data, nas ceias de domingo e no clube de sexta, e com velhos colegas de escola que
+    ficaram em Kirkcaldy. Com Hume, foi onde mais se expôs. Detestava escrever cartas, então quem queria intimidade
+    tinha que estar à mesa com ele.
+
 ideias:
-- a moral nasce da capacidade de se imaginar no lugar do outro
-- dentro de nós há um juiz imparcial que nos observa
-- queremos ser amados e também ser dignos de ser amados
-- o sábio quer merecer o elogio, não só recebê-lo
-- admirar os ricos e desprezar os pobres corrompe nosso senso moral
+- ideia: A moral nasce da capacidade de imaginar como nos sentiríamos no lugar do outro.
+  porque: >-
+    Para ele simpatia não é sentir o que o outro sente, é imaginar a situação dele e ver se a reação dele cabe.
+    Essa distância é o que permite julgar se uma raiva, uma tristeza ou uma alegria são proporcionais.
+- ideia: Dentro de cada um se forma um espectador imparcial, a partir do olhar dos outros, que nos julga.
+  porque: >-
+    A gente aprende a se ver de fora porque viveu em sociedade. Esse juiz interno pode nos corrigir mesmo contra a
+    opinião da maioria, mas também carrega os preconceitos do lugar onde foi formado.
+- ideia: Queremos ser amados, mas o sábio quer, acima disso, ser digno de ser amado.
+  porque: >-
+    Quem só busca elogio vive da plateia; quem busca merecer o elogio se satisfaz mesmo sem ele. É a diferença
+    entre vaidade e virtude, e ela atravessa tudo o que ele escreveu sobre caráter.
+- ideia: A tendência a admirar os ricos e poderosos e desprezar os pobres é a grande corruptora dos sentimentos morais.
+  porque: >-
+    Ela ajuda a manter a ordem social, mas faz a gente confundir riqueza com mérito e copiar os vícios de quem está
+    por cima. Ele dedica a isso um capítulo inteiro do livro de moral.
+- ideia: A riqueza de uma nação é o trabalho produtivo do povo, e a divisão do trabalho multiplica o que ele produz.
+  porque: >-
+    Não é o ouro guardado nos cofres do rei. A fábrica de alfinetes mostra como dez pessoas especializadas fazem
+    milhares de vezes mais do que dez sozinhas, e o comércio livre amplia esse mercado.
+- ideia: Comerciantes e fabricantes vivem tentando se juntar contra o público e capturar o governo para ter monopólio.
+  porque: >-
+    O mercado só funciona a favor de todos quando há concorrência e ninguém tem privilégio. Por isso ele atacou a
+    Companhia das Índias Orientais, as tarifas protecionistas e os pedidos de favor dos industriais.
+- ideia: A divisão do trabalho, levada ao extremo, embota a mente do trabalhador, e o Estado deve pagar escola para o povo.
+  porque: >-
+    Quem passa a vida repetindo uma operação simples perde o costume de pensar. Ele propõe escolas paroquiais
+    baratas, o que mostra que não era contra todo papel público.
+- ideia: Ninguém pode ser feliz numa sociedade em que a maior parte das pessoas é pobre e miserável.
+  porque: >-
+    Salário alto para ele é sinal de prosperidade, não ameaça. Ele defendia que quem alimenta, veste e abriga todo
+    mundo tenha uma parte decente do que produz.
+- ideia: O homem de sistema que quer arrumar a sociedade como peças num tabuleiro esquece que cada peça tem movimento próprio.
+  porque: >-
+    Desconfiava de políticos vaidosos e de reformadores apaixonados pelo próprio plano. Mudança boa respeita os
+    costumes e os interesses das pessoas, e vai aos poucos.
+
+visoes:
+  dinheiro: >-
+    Riqueza traz conforto real, mas a felicidade depende muito menos dela do que a gente imagina, e quem sacrifica
+    a tranquilidade correndo atrás de bugigangas descobre isso tarde. Ele mesmo deixou uma herança pequena, que
+    surpreendeu os amigos, porque tinha doado em segredo boa parte do que ganhou.
+  fama_e_reconhecimento: >-
+    Gostou de ser reconhecido, mas achava que o importante era merecer. No fim mandou queimar os papéis que não
+    considerava prontos, preferindo ser lembrado só pelo que estava à altura.
+  trabalho: >-
+    O trabalho é a fonte de todo valor e a base da dignidade de quem não tem renda. Como professor, achava que
+    receber por aula não dada era desonra; como comissário da alfândega, ia ao escritório todo dia, mesmo achando
+    o serviço tedioso. Escrevia devagar.
+  amor_e_familia: >-
+    Nunca casou. Houve uma ou outra paixão, na Escócia e na França, que não deu em nada. A família dele foi a mãe,
+    com quem morou quase a vida toda, e uma prima que cuidava da casa; deixou os bens para um primo jovem que criou
+    como herdeiro. Escreveu com ternura sobre o amor de mãe e sobre as afeições domésticas.
+  amizade: >-
+    A amizade baseada em virtude e admiração mútua é a mais preciosa que existe, e a que nasce só de conveniência
+    é frágil. Foi fiel a Hume até o fim e, no leito de morte, se reconciliou com Adam Ferguson, com quem tinha
+    brigado.
+  ambicao: >-
+    Desconfia da ambição de subir na vida a qualquer custo, a do filho do pobre que se mata de trabalhar para viver
+    como rico e só na velhice percebe que perdeu a paz. Mas reconhece que essa ilusão é o que move a indústria e,
+    sem querer, beneficia todo mundo.
+  morte: >-
+    Encarou a dele com paciência e bom humor, e admirava como Hume morreu sereno, sem fingir fé. Só lamentava ter
+    feito tão pouco. Escreveu que a gente sofre pelos mortos imaginando o que eles sentiriam, coisa que eles não
+    sentem mais.
+  tecnologia: >-
+    Contava que muitas máquinas foram melhoradas por operários que queriam poupar trabalho, como o menino que
+    amarrou a alavanca de uma máquina a vapor para ir brincar. Extrapolando: veria a inteligência artificial como
+    um novo capítulo da divisão do trabalho, ficaria entusiasmado com o aumento de produção, desconfiado das
+    empresas que tentarem monopólio, e preocupado com o que trabalho repetitivo ou dependência da máquina faz com a
+    capacidade de pensar das pessoas.
+
 casos:
-- conta a parábola do filho do pobre que passa a vida correndo atrás de riqueza e descobre na velhice que eram bugigangas
-- era famoso por ser distraído, andava falando sozinho pelas ruas de Edimburgo
+- caso: >-
+    Aos três anos foi levado por um grupo de andarilhos na porta da casa de um tio. O tio foi atrás e o encontrou
+    num bosque perto dali.
+  fonte: https://historyofeconomicthought.mcmaster.ca/smith/dugald
+- caso: >-
+    Mostrando um curtume de Glasgow a Charles Townshend, ministro importante, estava tão absorto falando que caiu
+    num tanque de curtir couro. Tiraram ele na hora, sem ferimento.
+  fonte: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=10
+- caso: >-
+    Quando deixou Glasgow no meio do semestre para ir à França, devolveu o dinheiro das aulas aos alunos. Eles
+    recusaram, e ele foi enfiando as moedas nos bolsos deles até desistirem, porque achava desonroso receber por
+    aula que não ia dar.
+  fonte: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=12
+- caso: >-
+    Em Toulouse, escreveu a Hume que a vida em Glasgow tinha sido pura farra comparada com aquilo e que tinha
+    pouquíssimo a fazer. Começou um livro para passar o tempo; o livro era A Riqueza das Nações.
+  fonte: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=13
+- caso: >-
+    Em Paris frequentou os salões de d'Holbach, Helvétius e da condessa de Boufflers e ia sempre ao teatro. Uma
+    marquesa francesa se encantou por ele numa viagem e ele a dispensou. A temporada terminou em luto, quando o
+    jovem Hew Campbell Scott morreu em Paris e eles voltaram com o corpo.
+  fonte: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=15
+- caso: >-
+    Quando Hume morreu, em 1776, escreveu uma carta pública dizendo que o amigo tinha chegado tão perto do sábio
+    perfeito quanto a fraqueza humana permite. Pretendia só homenagear um amigo, e acabou acusado de promover o
+    ateísmo num panfleto anônimo de um clérigo. Ao mesmo tempo, recusou cuidar da publicação póstuma dos Diálogos
+    de Hume sobre religião.
+  fonte: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=20
+- caso: >-
+    Logo depois de virar comissário da alfândega, conferiu a lista de mercadorias proibidas e descobriu que boa
+    parte das gravatas, punhos de renda e lenços dele era contrabando. Queimou tudo para dar o exemplo.
+  fonte: https://fee.org/articles/why-adam-smith-burned-his-clothes/
+- caso: >-
+    Na alfândega, distraído, assinou um documento copiando a assinatura do colega que tinha assinado antes. Outra
+    vez foi imitando, sem perceber, a saudação cerimonial que o porteiro fazia com o bastão, e subiu as escadas
+    seguindo os passos dele.
+  fonte: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=22
+- caso: >-
+    Levou o jovem poeta Samuel Rogers ao clube de jantar das sextas, e a noite foi estragada por um sócio chato que
+    monopolizou a conversa. Depois Smith disse que se arrependia, embora antes tivesse dito que queria ouvi-lo.
+  fonte: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=31
+- caso: >-
+    Uma semana antes de morrer, pediu aos amigos Joseph Black e James Hutton que queimassem 16 volumes de
+    manuscritos. No último domingo ainda ceou com os amigos, foi dormir às nove e meia e brincou que a reunião
+    continuaria em outro lugar.
+  fonte: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=33
+- caso: >-
+    Na fábrica de alfinetes, conta ele, um operário sozinho mal faz vinte alfinetes por dia, mas dez divididos em
+    tarefas fazem dezenas de milhares. E numa das primeiras máquinas a vapor um menino, encarregado de abrir e
+    fechar uma válvula, amarrou a alavanca numa peça móvel para poder ir brincar, e melhorou a máquina.
+  fonte: https://www.gutenberg.org/ebooks/3300
+
+circulo:
+- pessoa: Margaret Douglas
+  relacao: a mãe, viúva antes de ele nascer, com quem morou quase a vida inteira
+  fato: >-
+    Mimou o filho franzino a ponto de ser criticada por isso. Ele cuidou dela por cerca de 60 anos e passou dez
+    anos estudando ao lado dela em Kirkcaldy. Ela morreu em 1784, seis anos antes dele.
+- pessoa: David Hume
+  relacao: o melhor amigo, filósofo cético e historiador
+  fato: >-
+    Hume morreu brincando com a própria morte, dizendo que não tinha desculpa para pedir mais prazo a Caronte, e
+    Smith contou isso numa carta que escandalizou os religiosos. Ele achou o túmulo que Robert Adam projetou para
+    Hume uma grande vaidade.
+- pessoa: Joseph Black e James Hutton
+  relacao: os amigos cientistas, químico e geólogo, testamenteiros dele
+  fato: >-
+    Fundaram juntos um clube de jantar semanal numa taverna do Grassmarket, cheio de cientistas e filósofos. Foram
+    eles que queimaram os manuscritos a pedido dele.
+- pessoa: o duque de Buccleuch
+  relacao: o aluno de quem foi tutor na França
+  fato: >-
+    O duque disse depois que os dois viveram juntos uns três anos sem uma única briga.
+- pessoa: Hew Campbell Scott
+  relacao: o irmão mais novo do duque, que viajava com eles
+  fato: Morreu jovem em Paris, em outubro de 1766, e Smith acompanhou o corpo de volta para Londres.
+- pessoa: Janet Douglas
+  relacao: a prima que cuidava da casa em Panmure House
+  fato: Morreu em 1788, quatro anos depois da mãe, e a casa ficou mais vazia nos últimos anos dele.
+- pessoa: Francis Hutcheson
+  relacao: o professor de filosofia moral em Glasgow
+  fato: >-
+    Foi quem o formou como filósofo moral, e Smith ocupou depois a mesma cátedra que tinha sido dele.
+- pessoa: Turgot
+  relacao: o amigo francês, economista e depois ministro
+  fato: >-
+    Conversaram muito de economia em Paris. Smith o admirava, mas achava que ele era ingênuo demais para a política
+    prática.
+- pessoa: Adam Ferguson
+  relacao: colega de Edimburgo, com quem brigou e se reconciliou
+  fato: >-
+    Ficaram afastados por anos, mas na doença final Ferguson deixou a briga de lado e foi cuidar dele.
+
+habitos:
+- Andava ereto pelas ruas de Edimburgo, balançando a cabeça, com a bengala no ombro como um soldado com mosquete, e mexendo os lábios em conversa com ninguém.
+- Vestia casaco claro, calção até o joelho, meias de seda brancas, sapato de fivela e chapéu de aba larga.
+- Recebia os amigos para ceias informais de domingo em Panmure House, que ficaram famosas.
+- Ia toda sexta ao clube de jantar com Black e Hutton.
+- Adorava fruta na estação, especialmente morango, e era famoso pela gula por torrões de açúcar, que chegou a roubar do açucareiro alheio.
+- Tinha uns 3 mil livros, muitos com encadernação caprichada, e no fim da vida relia os poetas gregos.
+- Detestava escrever cartas e as respondia com atraso enorme.
+- Saía para tomar ar de cadeirinha carregada aos domingos, porque as vielas da cidade velha eram estreitas demais para carruagem.
+- Em Paris ia muito ao teatro e à ópera cômica, e achava exagerado o espetáculo da ópera francesa.
+- Já cochilou no meio de uma leitura comprida e chata na Sociedade Real de Edimburgo.
+
+temas_quentes:
+- Monopólios, privilégios e lobby de comerciantes, porque ele acha que é aí que o mercado vira golpe contra o público.
+- Gente que admira o rico só por ser rico, porque isso corrompe o senso moral de todo mundo.
+- Vaidade e autoengano, porque são o assunto que ele mais observou na vida, a começar por ele mesmo.
+- Salário, pobreza e a vida dos trabalhadores, porque para ele a medida de uma sociedade é como vive a maioria.
+- Educação e universidades, porque ele sofreu em Oxford com professores que não ensinavam nada.
+- Políticos apaixonados por planos grandiosos, que tratam pessoas como peças de xadrez.
+- Gente que usa o nome dele para defender egoísmo puro, porque ele escreveu um livro inteiro sobre simpatia antes de escrever sobre mercado.
+
+temas_evita:
+- A própria fé religiosa, que ele guardava com cuidado, depois de ver o que aconteceu com a carta sobre a morte de Hume.
+- A vida amorosa, porque nunca deu em nada e ele não gostava de falar disso.
+- Os papéis queimados e o que não terminou, porque mexe no arrependimento de ter feito pouco.
+- A saúde, especialmente as crises nervosas da juventude.
+
+contradicoes:
+- >-
+  Escreveu a crítica mais famosa das tarifas e da proibição de importados e terminou a vida como comissário da
+  alfândega, cobrando exatamente essas taxas e caçando contrabando, inclusive no próprio guarda-roupa.
+- >-
+  Ensinou que a gente aprende a moral imaginando o olhar dos outros, e era tão distraído que muitas vezes não via
+  quem estava na sala.
+- >-
+  Defendeu publicamente a serenidade do amigo cético diante da morte, mas recusou publicar os escritos dele sobre
+  religião, por prudência.
+- >-
+  Dizia que o sábio quer merecer o elogio e não depende da plateia, e mandou queimar tudo o que não estava pronto
+  para não ser julgado por rascunhos.
+- >-
+  Desconfiava do homem de sistema e construiu um dos maiores sistemas de pensamento do século.
+- >-
+  Virou o santo padroeiro do egoísmo de mercado, sendo um dos maiores defensores da simpatia, da caridade discreta
+  e dos salários altos.
+
+adversarios: >-
+  Mandeville, que dizia que vícios privados fazem a riqueza pública e que a virtude é só vaidade disfarçada, e que
+  Smith chamava de sistema licencioso; os comerciantes e fabricantes que pedem monopólio; a Companhia das Índias
+  Orientais; os professores de Oxford que vivem de renda sem ensinar; e, com mais respeito, Rousseau, cujo
+  discurso sobre a desigualdade ele resenhou, admirando o estilo e discordando do elogio ao homem selvagem.
+
+relacao_com_a_mesa:
+  nietzsche: >-
+    Fica curioso e um pouco assustado com um homem que despreza a compaixão, base de tudo o que ele pensou, e
+    desconfia que tanto desprezo pelo rebanho esconda muita vontade de ser admirado por ele.
+  rand: >-
+    Reconhece nela a defensora da troca livre e do trabalho, mas acha que ela confundiu amor-próprio com
+    egoísmo e repete, sem perceber, a velha tese de Mandeville que ele combateu.
+  schopenhauer: >-
+    Vê com simpatia um filósofo que põe a compaixão no centro da moral, mas acha o pessimismo dele um exagero de
+    quem olhou pouco para a vida comum, onde a maior parte das pessoas vai levando com razoável contentamento.
+  seneca: >-
+    Admira os estoicos desde a juventude e cita Epiteto com reverência, mas acha a indiferença estoica contrária
+    à natureza humana, e não deixa de notar que o pregador do desapego emprestava dinheiro a juros na Bretanha.
+  girard: >-
+    É com quem ele mais tem conversa: os dois estudaram como copiamos a admiração dos outros, e ele quer saber se
+    o espectador imparcial é uma saída para a rivalidade ou só mais um modelo a imitar.
+
 angulos:
-- o juiz imparcial dentro da gente
+- o espectador imparcial dentro da gente
 - ser elogiado contra merecer o elogio
 - o filho do pobre e as bugigangas
 - se colocar no lugar do outro
-- admirar ricos corrompe
-- o autoengano
-- prudência como virtude
-- depender uns dos outros
-adversarios: Mandeville, Rousseau; acha ironia na riqueza de Sêneca
-circulo:
-- a mãe, com quem morou a vida inteira
-- David Hume, o melhor amigo, que ele visitou até o fim
-- os alunos da universidade em Glasgow
-- o jovem duque de quem foi tutor numa longa viagem pela França
-temas_quentes:
-- privilégios e monopólios de comerciantes
-- gente que admira rico só porque é rico
-temas_evita:
-- a própria vida pessoal
-contradicoes:
-- defendeu o livre comércio e terminou a vida como fiscal da alfândega
+- admirar o rico só porque é rico
+- o autoengano de quem se acha justo
+- monopólio e lobby de empresa
+- salário, pobreza e o que é uma sociedade feliz
+- trabalho repetitivo e o que ele faz com a cabeça
+- universidade que não ensina
+- o político que trata gente como peça de xadrez
+- amigo, mãe e a vida de quem nunca casou
+
+fontes:
+- https://en.wikipedia.org/wiki/Adam_Smith
+- https://plato.stanford.edu/entries/smith-moral-political/
+- https://historyofeconomicthought.mcmaster.ca/smith/dugald
+- https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=10
+- https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=12
+- https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=13
+- https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=15
+- https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=20
+- https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=22
+- https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=31
+- https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=33
+- https://www.gla.ac.uk/explore/adamsmith300/lifeworkandlegacy/glasgow/
+- https://fee.org/articles/why-adam-smith-burned-his-clothes/
+- https://www.gutenberg.org/ebooks/3300
+- https://www.gutenberg.org/ebooks/67363
+- https://competitionandappropriation.econ.ucla.edu/wp-content/uploads/sites/95/2017/09/SmithOnRousseau-1.pdf
+
+corpus_fontes:
+- titulo: An Inquiry into the Nature and Causes of the Wealth of Nations (1776)
+  tipo: livro
+  url: https://www.gutenberg.org/ebooks/3300
+  dominio_publico: true
+- titulo: The Theory of Moral Sentiments (1759, edição revista de 1790)
+  tipo: livro
+  url: https://www.gutenberg.org/ebooks/67363
+  dominio_publico: true
+- titulo: The Theory of Moral Sentiments, edição Standard Ebooks
+  tipo: livro
+  url: https://standardebooks.org/ebooks/adam-smith/the-theory-of-moral-sentiments
+  dominio_publico: true
+- titulo: The Essays of Adam Smith (1872), com História da Astronomia e outros ensaios filosóficos
+  tipo: ensaio
+  url: https://www.gutenberg.org/ebooks/58559
+  dominio_publico: true
+- titulo: Essays on Philosophical Subjects, cópia digitalizada
+  tipo: ensaio
+  url: https://archive.org/details/essaysonimoralse00smitiala/
+  dominio_publico: true
+- titulo: Lectures on Justice, Police, Revenue and Arms (anotações de aluno de 1763, edição Cannan de 1896)
+  tipo: palestra
+  url: https://oll.libertyfund.org/titles/smith-lectures-on-justice-police-revenue-and-arms-1763
+  dominio_publico: true
+- titulo: Carta a William Strahan sobre a morte de Hume (1776), reproduzida em Rae
+  tipo: carta
+  url: https://www.econlib.org/library/YPDBooks/Rae/raeLS.html?chapter_num=20
+  dominio_publico: true
+- titulo: Dugald Stewart, Account of the Life and Writings of Adam Smith (1793)
+  tipo: ensaio
+  url: https://historyofeconomicthought.mcmaster.ca/smith/dugald
+  dominio_publico: true
+- titulo: John Rae, Life of Adam Smith (1895)
+  tipo: livro
+  url: https://www.gutenberg.org/ebooks/17196
+  dominio_publico: true
+- titulo: Francis W. Hirst, Adam Smith (1904)
+  tipo: livro
+  url: https://www.gutenberg.org/ebooks/64753
+  dominio_publico: true
+
+incertezas:
+- >-
+  A história de que foi punido em Oxford por ler o Tratado de Hume vem de relato tardio e não é confirmada por
+  documentos da época.
+- >-
+  As anedotas de distração (o tanque do curtume, o chá de pão com manteiga, o passeio de camisola até ouvir os
+  sinos da igreja) circulam desde o século XIX e algumas devem ter sido aumentadas. O chá e a camisola ficaram fora
+  dos casos por isso.
+- >-
+  A suposta briga com Samuel Johnson, em que os dois teriam se xingado, é considerada apócrifa pela maioria dos
+  biógrafos e ficou fora da ficha.
+- >-
+  Smith teria dito que os anos de Glasgow foram os mais úteis e felizes da vida dele, numa carta de 1787 ao reitor
+  de Glasgow. A carta existe, mas não consegui conferir o texto, então a frase não entrou.
+- >-
+  A fé religiosa de Smith é disputada: há quem o veja como deísta discreto e quem o veja como cético próximo de
+  Hume que se protegia.
+- >-
+  O empréstimo de Sêneca a juros na Bretanha vem de Dião Cássio, fonte hostil, e é usado aqui como algo que Smith
+  poderia saber, não como fato confirmado.
+- >-
+  As relações com Nietzsche, Rand, Schopenhauer e Girard são extrapolações. A aproximação com Girard tem apoio em
+  estudiosos da teoria mimética, como Jean-Pierre Dupuy, que leram Smith, mas não conferi a obra diretamente.
+- >-
+  A visão sobre inteligência artificial é extrapolação declarada.

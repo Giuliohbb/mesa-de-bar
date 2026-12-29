@@ -79,3 +79,10 @@ Mudança: pergunta pra mesa toda (detectada por regra) faz os próximos 3 respon
 aparte; toda fala precisa ter uma opinião com porquê, caso e piada só como tempero; proibido comentar detalhe da fala
 anterior só pra fazer graça; tamanho de 1 a 4 frases, até 60 palavras; registro "curta" virou "direta"; aparte
 menos frequente. Juiz ganhou responde_usuario e substancia. Cenário novo pergunta_aberta. A avaliar.
+
+## 2026-12-29 · fichas ricas e revisão de literatura (sem mudança de comportamento ainda)
+As 13 fichas foram reescritas no esquema v2 (docs/PERSONA_SCHEMA.md) por agentes de pesquisa: de 1,5 mil para 18 a 23
+mil caracteres cada (cerca de 5 mil tokens), com 11 a 24 fontes, lista de incertezas e corpus para RAG (obras em
+domínio público dos clássicos e entrevistas em vídeo dos modernos). Revisão de literatura com 39 referências conferidas
+em docs/PESQUISA.md. Direção context driven registrada no CLAUDE.md.
+Próximo passo: rodar a linha de base só com as fichas novas, medir efeito e custo, antes de mexer na arquitetura.
